@@ -636,6 +636,11 @@
   }
   .dx-sym[aria-selected="true"] svg{color:#0f5ea8}
   .dx-sym:focus-visible{outline:2px solid #9cc4e8;outline-offset:2px}
+  /* 360px 폭 안드로이드에서 증상 이름이 두 줄로 접히지 않게 */
+  @media (max-width:379px){
+    .dx-sym{font-size:12px;padding:9px 8px;gap:6px}
+    .dx-sym svg{width:18px;height:18px}
+  }
 
   .dx-result{margin-top:14px;padding-top:14px;border-top:1px solid var(--line-2)}
   .dx-cause{display:flex;gap:6px;align-items:baseline;margin:0 0 10px;font-size:12px;line-height:1.5;color:var(--ink-3)}
