@@ -700,7 +700,7 @@
       '<h2>' + r.dayMasterInfo.title + '</h2>' +
       '<p class="sub">' + p.core + '</p>' +
       '<p style="margin:0 0 10px">' + p.sipseongLine + '</p>' +
-      '<p class="note" style="margin-top:0; color:var(--gold)">가장 두터운 기운은 ' + p.sipseong.name + ' — ' + (Saju.SIPSUNG_MEAN[p.sipseong.name] || '') + '</p></div>';
+      '<p class="note" style="margin-top:0; color:var(--gold)">가장 두터운 기운은 ' + p.sipseong.name + '이에요. ' + (Saju.SIPSUNG_MEAN[p.sipseong.name] || '') + '이 바탕에 깔려 있습니다.</p></div>';
 
     /* 3·4. 겹치는 곳 / 어긋나는 곳 */
     if(p.type){
@@ -1008,6 +1008,7 @@
       saveMbti(res);
       document.getElementById('mbtiQuiz').hidden = true;
       renderMbtiResult(res);
+      renderSaju();
       renderSynth();
       window.scrollTo({top:0, behavior:'smooth'});
     } else {
