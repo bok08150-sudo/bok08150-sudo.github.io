@@ -290,99 +290,159 @@
       '수': '상대 눈치를 잘 읽고 맞춰 주지만, 정작 내 속 얘기는 혼자 삭이고 거리를 두기 쉽습니다.'
     }[el]) + (ax ? (ax[2] === 'T' ? ' 문제 해결은 빠른데 상대 감정 먼저 한 마디 건네면 관계가 훨씬 부드러워집니다.' : ' 상대 기분을 잘 살피지만 아닌 건 아니라고 선을 그어야 내 자리가 편합니다.') : '');
 
-    var mind = (r.low && r.low.length ? (r.low[0] + ' 기운이 비어 있어 컨디션이 떨어지면 ' + ({
-      '목': '의욕 저하와 아침 무기력', '화': '감정 기복과 답답함', '토': '불안감과 소화·수면 리듬 흔들림',
-      '금': '결단 피로와 예민함', '수': '생각 과부하와 만성 피로'
-    }[r.low[0]]) + '으로 신호가 옵니다.') : '오행이 고르게 잡혀 있어 평소 리듬만 안 깨면 회복이 빠른 편이에요.') +
+    var mind = (r.low && r.low.length ? ('몸이 지치면 ' + ({
+      '목': '의욕이 먼저 꺾이고 아침에 일어나기가 힘들어집니다', '화': '감정 기복이 커지고 속이 답답해집니다', '토': '불안해지고 잠과 소화가 같이 흔들립니다',
+      '금': '사소한 것에 예민해지고 결정하기가 싫어집니다', '수': '생각이 많아지고 자도 개운하지가 않습니다'
+    }[r.low[0]]) + '. 그럴 때는 억지로 버티기보다 한 시간 먼저 자는 게 제일 빠른 약입니다.') : '몸 상태는 크게 무리 없이 가는 편이에요. 잠자는 시간만 지키면 회복이 빠릅니다.') +
       (ax ? (ax[0] === 'I' ? ' 지칠 땐 누구를 만나 풀기보다 혼자 조용히 비우는 시간이 먼저입니다.' : ' 혼자 끙끙대면 더 가라앉으니 가벼운 외출이나 대화가 빠른 회복약이에요.') : '');
 
     return [
-      { label: '일 · 커리어', text: work },
-      { label: '재물 · 돈의 결', text: money },
-      { label: '사람 · 관계', text: rel },
-      { label: '컨디션 · 멘탈', text: mind }
+      { label: '일', text: work },
+      { label: '돈', text: money },
+      { label: '사람', text: rel },
+      { label: '몸과 마음', text: mind }
     ];
   }
 
-  /* ---------- 통합 스토리 (사주 + 뽑은 타로 + MBTI + 일진 한 문단) ---------- */
-  function composeStory(r, t, cards, revs, spread, code, now) {
+  /* ---------- 통합 스토리 (점집 말투: 사주 + 뽑은 타로 + 성격 + 오늘) ---------- */
+  var SUIT_PLAIN = {
+    wand:  { intro: '완드 카드는 하던 일과 움직임 쪽 이야기예요.', up: '머리로 재기보다 몸을 먼저 움직이는 쪽이 풀립니다.', rev: '의욕은 앞서는데 방향이 흩어져 힘만 빠지기 쉬워요.' },
+    cup:   { intro: '컵 카드는 사람과 마음 쪽 이야기예요.', up: '계산보다 마음이 오가는 쪽에서 답이 나옵니다.', rev: '서운한 게 쌓여 말투에 묻어나기 쉬워요.' },
+    sword: { intro: '소드 카드는 판단과 말 쪽 이야기예요.', up: '냉정하게 선을 긋고 사실을 따질수록 유리합니다.', rev: '생각이 날카로워져 혼자 괴로워하거나 말로 상처를 남기기 쉬워요.' },
+    pent:  { intro: '펜타클 카드는 돈과 현실 쪽 이야기예요.', up: '기분보다 손에 잡히는 결과와 비용을 따질수록 남습니다.', rev: '새는 돈과 어긋난 일정을 다시 짚어 보셔야 해요.' }
+  };
+
+  // 카드별 '오늘 할 일' — 눈에 보이는 행동 하나
+  var DO_MAJOR = {
+    '광대': '아직 안 해 본 일 하나를 오늘 작게 시작해 보세요.',
+    '마법사': '머릿속에만 있던 걱정을 오늘 연락 한 통이나 한 줄 글로 꺼내세요.',
+    '여사제': '답을 오늘 내지 마세요. 하루 묻어 두면 보이는 게 생깁니다.',
+    '여황제': '먹이고 돌보는 일 하나를 오늘 챙기세요. 집밥이든 선물이든요.',
+    '황제': '기준을 하나 정해 선을 긋고, 그 기준을 말로 분명히 하세요.',
+    '교황': '혼자 정하지 말고, 아는 사람이나 윗사람에게 한 번 물어보세요.',
+    '연인': '둘 중 하나를 오늘 안으로 고르세요. 완벽한 답 말고 덜 후회할 쪽으로요.',
+    '전차': '결정한 일 하나를 오늘 안에 끝낸다는 마음으로 밀어붙이세요.',
+    '힘': '화내지 않고 한 번 더 부드럽게 말해 보세요. 그게 이기는 겁니다.',
+    '은둔자': '오늘 한 시간은 혼자 조용히 있는 시간으로 꼭 비워 두세요.',
+    '운명의 수레바퀴': '바뀌는 흐름에 맞춰 계획 하나를 오늘 바꿔 보세요.',
+    '정의': '기분 말고 숫자와 날짜로 확인하세요. 기록으로 판단하시고요.',
+    '매달린 사람': '붙잡고 있는 일 하나를 오늘은 손에서 놓아 두세요.',
+    '죽음': '끝낼 일 하나를 오늘 마무리하세요. 그 자리가 비어야 다음이 들어옵니다.',
+    '절제': '몰아붙이지 말고 중간에서 맞추세요. 한 번 덜 쓰고 한 번 더 쉬세요.',
+    '악마': '끊기로 한 것 하나를 오늘 안으로 손에서 놓으세요.',
+    '탑': '무너질 것 같으면 감추지 말고 먼저 말하세요. 그게 피해를 줄입니다.',
+    '별': '오늘 할 수 있는 작은 성취 하나만 정해서 해 두세요.',
+    '달': '확실해질 때까지 큰 결정은 미루세요. 확인 안 된 말은 믿지 마시고요.',
+    '태양': '자신 있게 앞에 나서세요. 오늘은 드러내는 쪽이 이깁니다.',
+    '심판': '미뤄 둔 연락이나 마무리 하나를 오늘 꺼내세요.',
+    '세계': '거의 다 온 일의 마지막 한 조각만 오늘 채우세요.'
+  };
+  var DO_SUIT = {
+    wand: '오늘 몸을 움직여야 끝나는 일 하나를 먼저 끝내세요.',
+    cup: '마음에 걸리는 사람 한 명한테 먼저 연락해 보세요.',
+    sword: '확인 안 된 말은 옮기지 말고, 사실만 적어 두세요.',
+    pent: '오늘 나갈 돈과 들어올 돈을 한 번 적어 보세요.'
+  };
+
+  // 카드 한 장을 점집에서 말하듯 풀어 주는 문장
+  function cardPlain(card, rev) {
+    if (card.major) {
+      var m = MAJOR_DEEP[card.name];
+      if (m) return m[rev ? 1 : 0];
+      return rev ? card.rev : card.up;
+    }
+    var s = SUIT_PLAIN[card.glyph] || SUIT_PLAIN.wand;
+    var stage;
+    if (card.id.indexOf('C') >= 0) {
+      stage = '사람 한 명의 기운이 판에 들어오는 카드예요.';
+    } else {
+      var n = parseInt(card.mark, 10) || 1;
+      stage = n <= 3 ? '이제 막 시작하는 자리예요.' : (n <= 6 ? '한 고비 넘기는 자리예요.' : '거의 다 온 자리예요.');
+    }
+    return s.intro + ' ' + stage + ' ' + (rev ? s.rev : s.up);
+  }
+
+  function composeStory(r, t, cards, revs, spread, code, now, name) {
     now = now || new Date();
     var el = r.dayMaster.el;
     var p = global.Synth ? global.Synth.persona(r, code) : { type: null, fit: [], gap: [], sipseong: { name: '비견' } };
     var idx = Math.min(cards.length - 1, cards.length === 3 ? 1 : 0);
     var focusCard = cards[idx];
     var focusRev = !!revs[idx];
-    var cr = global.Synth ? global.Synth.cardReading(r, focusCard, focusRev) : { title: '', body: '', advice: '', phrase: focusCard.up };
+    var cr = global.Synth ? global.Synth.cardReading(r, focusCard, focusRev) : { title: '', body: '', advice: focusCard.up, phrase: focusCard.up };
+    var who = name ? name + ' 님은' : '당신은';
+    var dirWord = focusRev ? '거꾸로' : '바로';
 
+    // 1) 이 사람은 어떤 사람인가 (일간 오행)
     var elIntro = {
-      '목': '원래 앞으로 뻗어 나가야 직성이 풀리는 결인데',
-      '화': '원래 드러내고 분위기를 밝히는 쪽으로 손이 먼저 가는데',
-      '토': '원래 중심을 잡고 버티는 힘이 바탕인데',
-      '금': '원래 기준을 세워 불필요한 걸 자르는 쪽인데',
-      '수': '원래 흐름을 읽고 스며드는 감각이 먼저인데'
-    }[el];
+      '목': who + ' 앞으로 뻗어야 속이 풀리는 사람이에요. 묶여 있으면 몸부터 답답해집니다.',
+      '화': who + ' 밝히고 나눠야 힘이 나는 사람이에요. 혼자 감추고 있으면 속이 먼저 지칩니다.',
+      '토': who + ' 한자리를 지키며 쌓아 올려야 편한 사람이에요. 자주 옮기면 뿌리가 안 내립니다.',
+      '금': who + ' 선을 긋고 정리해야 마음이 놓이는 사람이에요. 애매하게 두면 계속 신경이 쓰입니다.',
+      '수': who + ' 흐름을 읽고 때를 기다릴 줄 아는 사람이에요. 남 따라 서두르면 오히려 틀어집니다.'
+    }[el] || (who + ' ' + r.dayMasterInfo.sub + ' 같은 사람이에요.');
 
-    var cardBridge = '';
-    if (focusCard.major) {
-      cardBridge = '지금 뽑힌 "' + focusCard.name + '(' + (focusRev ? '역방향' : '정방향') + ')" 흐름은 ' + cr.phrase + ' 쪽으로 판이 열려 있습니다.';
-    } else {
-      cardBridge = '오늘 마주한 "' + focusCard.name + '(' + (focusRev ? '역방향' : '정방향') + ')" 기운이 내 결을 ' +
-        (focusRev ? '살짝 흔들며 "' + cr.phrase + '" 신호를 보냅니다.' : '건드리며 "' + cr.phrase + '" 쪽으로 힘을 실어 줍니다.');
-    }
+    // 2) 지금 뽑힌 카드
+    var cardLine = '오늘 나온 카드는 「' + focusCard.name + '」, ' + dirWord + ' 나왔어요. ' + cardPlain(focusCard, focusRev);
 
+    // 3) 세 장이면 흐름
     var spreadTail = '';
     if (cards.length === 3) {
       spreadTail = (spread === 'love'
-        ? ' 내 쪽("' + cards[0].name + '")에서 시작해 상대("' + cards[1].name + '")를 거쳐 결국 "' + cards[2].name + '" 자리로 모이는 흐름이에요.'
-        : ' 지나온 "' + cards[0].name + '"에서 현재 "' + cards[1].name + '"을 딛고 "' + cards[2].name + '" 쪽으로 넘어가는 중입니다.');
+        ? ' 「' + cards[0].name + '」에서 시작해 「' + cards[1].name + '」를 거쳐 「' + cards[2].name + '」로 흘러가는 흐름이에요.'
+        : ' 「' + cards[0].name + '」에서 넘어온 흐름이 「' + cards[1].name + '」에서 한 번 멈추고, 다음은 「' + cards[2].name + '」 자리로 갑니다.');
     }
 
+    // 4) 성격 유형은 용어 없이 행동 한 줄로
     var ax = (code && code.length === 4) ? code.split('') : null;
     var dayIdx = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 1)) / 86400000);
     var mbtiLine = '';
     if (ax && p.type) {
       var pickAx = ax[dayIdx % 4];
       var mbtiMap = {
-        E: '혼자 삭이기보다 누구와 말하면서 정리할수록 속도가 붙고,',
-        I: '주변 말에 휩쓸리기보다 혼자 조용히 정리한 뒤 움직여야 실수가 없고,',
-        S: '먼 계획보다 당장 손에 잡히는 한 가지부터 끝내는 게 맞고,',
-        N: '세부 조건을 따지기 전에 전체 방향이 맞는지부터 짚어야 덜 헤매고,',
-        T: '판단은 이미 서 있으니 이유 한 줄만 부드럽게 덧붙이면 마찰이 줄고,',
-        F: '마음 쓰는 건 좋지만 오늘만큼은 내 기준과 일정을 먼저 챙겨야 하고,',
-        J: '순서를 정해 두되 예상 밖 변수 들어올 빈칸 하나쯤 남겨 두면 편하고,',
-        P: '여러 개를 동시에 벌리기보다 하나만 끝내고 접는 편이 남는 게 많고,'
+        E: '오늘은 혼자 삭이지 말고 누구 한 명한테 말로 꺼내 보세요. 그게 정리예요.',
+        I: '오늘은 사람 많은 자리에서 결정하지 마세요. 혼자 조용히 정리한 뒤에 움직이셔야 합니다.',
+        S: '멀리 있는 계획 말고, 눈앞에 있는 한 가지부터 끝내세요.',
+        N: '세부 조건을 따지기 전에 큰 방향이 맞는지부터 보세요.',
+        T: '맞는 말이라도 부드럽게 꺼내세요. 오늘은 말투에서 갈립니다.',
+        F: '남 챙기느라 내 일 미루지 마세요. 오늘은 내 것부터 챙기셔야 합니다.',
+        J: '순서를 정해 두되, 빈칸 하나는 남겨 두세요.',
+        P: '벌려 둔 것 중에 하나만 접으세요. 그게 제일 남습니다.'
       };
-      mbtiLine = ' 평소 ' + p.type.nick + '(' + code + ') 방식대로 ' + (mbtiMap[pickAx] || '');
+      mbtiLine = mbtiMap[pickAx] || '';
     }
 
-    var iljinTail = t.chung
-      ? ' 오늘은 내 일지와 부딪히는 날이라 큰 결정은 내일로 미루는 게 안전합니다.'
-      : ' ' + t.hanja + '(' + t.relation + ') 기운이 겹치는 오늘, ' + cr.advice;
+    // 5) 오늘 하루 (일진) — 이미 점집 말투로 쓰인 문장
+    var chungLine = t.chung ? ' 다만 오늘은 내 자리와 부딪히는 날이라, 큰 결정은 내일로 미루세요.' : '';
+    var dayLine = (t.text || '') + chungLine;
 
-    var story = elIntro + ', ' + cardBridge + spreadTail + mbtiLine + iljinTail;
+    var story = [elIntro, cardLine + spreadTail, mbtiLine].filter(Boolean).join(' ');
 
-    // 헤드라인
-    var headline = focusRev
-      ? '속도를 줄이고 "' + focusCard.name + '" 신호부터 챙기는 날'
-      : '"' + focusCard.name + '" 기운을 내 결대로 쓰는 날';
+    // 헤드라인 — 카드의 한 줄에 오늘 태도를 붙임
+    var tag = focusRev ? focusCard.rev : focusCard.up;
+    var headline = '“' + tag + '” — 오늘은 ' + (focusRev ? '억지로 밀지 마세요' : '이 결로 가면 됩니다');
 
     // 할 일 / 피할 것
-    var doOne = cr.advice;
+    var doOne = focusRev
+      ? '오늘은 새로 벌이지 말고, 하던 일 하나만 마무리하세요.'
+      : (DO_MAJOR[focusCard.name] || DO_SUIT[focusCard.glyph] || '오늘 할 일 하나만 정해서 끝내세요.');
     var dontOne = t.chung
-      ? '충(沖)이 들어오는 날이니 즉흥적인 계약·결제·다툼은 피하세요.'
-      : (focusRev ? '흐름이 꺾여 있으니 무리해서 밀어붙이거나 감정에 기대지 마세요.' : '잘 풀리는 날일수록 확인 없이 대충 넘기는 실수를 피하세요.');
+      ? '오늘은 큰 계약, 즉흥적인 결제, 감정적인 말은 피하세요.'
+      : (focusRev ? '조급하게 밀어붙이거나 기분 따라 결정하는 것.' : '잘 풀린다고 확인 없이 대충 넘기는 것.');
 
-    // 근거 ("왜 오늘 이런가")
+    // 근거 ("왜 오늘 이런가") — 여기서만 전문 용어를 쓴다
+    var sipMean = (global.Saju && global.Saju.SIPSUNG_MEAN) ? global.Saju.SIPSUNG_MEAN[p.sipseong.name] : '';
     var reasons = [
-      { label: '타고난 결', text: r.dayMasterInfo.title + ' · 가장 두터운 기운은 ' + p.sipseong.name + ' (' + p.core + ')' },
-      { label: '카드 대조', text: focusCard.name + '(' + (focusRev ? '역방향' : '정방향') + ') — ' + cr.title + ': ' + cr.body }
+      { label: '사주로 보면', text: r.dayMasterInfo.title + ' · ' + r.dayMasterInfo.sub + ' — ' + r.dayMasterInfo.body },
+      { label: '가장 센 성질', text: p.sipseong.name + (sipMean ? ' (' + sipMean + ')' : '') },
+      { label: '뽑힌 카드', text: '「' + focusCard.name + '」 ' + dirWord + ' — ' + cardPlain(focusCard, focusRev) }
     ];
     if (p.type) {
-      reasons.push({ label: '성격 겹침', text: (p.fit[0] || p.gap[0] || p.type.line) });
+      reasons.push({ label: '성격으로 보면', text: (p.fit[0] || p.gap[0] || p.type.line) });
     }
-    reasons.push({ label: '오늘 일진', text: t.hanja + ' · 내게는 ' + t.relation + ' (' + t.relationMean + ')' });
+    reasons.push({ label: '오늘의 기운', text: t.relation + ' — ' + t.relationMean });
 
-    return { headline: headline, story: story, doOne: doOne, dontOne: dontOne, reasons: reasons };
+    return { headline: headline, story: story, dayLine: dayLine, doOne: doOne, dontOne: dontOne, reasons: reasons };
   }
 
   var api = { sajuAnalysis: sajuAnalysis, tarotReading: tarotReading, synthLife: synthLife, composeStory: composeStory };

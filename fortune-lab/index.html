@@ -724,7 +724,7 @@
       activeCards = [dc.card]; activeRevs = [dc.reversed];
     }
 
-    var cs = Deep.composeStory(r, t, activeCards, activeRevs, state.spread, code, now);
+    var cs = Deep.composeStory(r, t, activeCards, activeRevs, state.spread, code, now, (b.name || '').trim());
     var focusIdx = Math.min(activeCards.length - 1, activeCards.length === 3 ? 1 : 0);
     var focusCard = activeCards[focusIdx], focusRev = activeRevs[focusIdx];
     var life = Deep.synthLife(r, code);
@@ -732,11 +732,12 @@
 
     var html = '';
     html += '<div class="panel">' +
-      '<p class="eyebrow">' + dateLabel + ' · ' + t.hanja + ' (' + t.relation + ')</p>' +
+      '<p class="eyebrow">' + dateLabel + ' · 오늘의 흐름</p>' +
       '<h2>' + cs.headline + '</h2>' +
-      '<p class="sub">' + r.dayMasterInfo.title + (p.type ? ' · ' + p.type.nick + '(' + code + ')' : '') + '</p>' +
+      '<p class="sub">' + r.dayMasterInfo.sub + (p.type ? ' · ' + p.type.nick + '(' + code + ')' : '') + '</p>' +
       '<p class="story-lead">' + cs.story + '</p>' +
-      (t.chung ? '<span class="flag">내 일지와 부딪히는 날 — 큰 결정은 하루 미루세요</span>' : '') +
+      '<p class="sub" style="margin-top:12px"><b>오늘 하루는 —</b> ' + cs.dayLine + '</p>' +
+      (t.chung ? '<span class="flag">오늘은 부딪히는 날이에요 — 큰 결정은 하루 미루세요</span>' : '') +
       '<div class="do-dont">' +
         '<div class="do"><b>오늘 할 일</b>' + cs.doOne + '</div>' +
         '<div class="dont"><b>오늘 피할 것</b>' + cs.dontOne + '</div>' +
@@ -752,11 +753,11 @@
       '<p class="eyebrow">' + (hasCustomDraw ? '방금 뽑은 타로 연동됨' : '오늘의 기본 카드') + '</p>' +
       '<div class="mini-card">' +
         '<div class="tface tfront">' + TarotArt.frontSVG(focusCard, focusRev) + '</div>' +
-        '<div><h2 style="font-size:19px">' + focusCard.name + (focusRev ? ' · 역방향' : '') + '</h2>' +
+        '<div><h2 style="font-size:19px">' + focusCard.name + (focusRev ? ' · 거꾸로 뽑힘' : '') + '</h2>' +
         '<p class="sub" style="margin:6px 0 0">' + (focusRev ? focusCard.rev : focusCard.up) + '</p></div>' +
       '</div>' +
       (activeCards.length > 1 ? '<div class="card-chips">' + activeCards.map(function(c, idx){
-        return '<span class="' + (idx === focusIdx ? 'cur' : '') + '">' + c.name + (activeRevs[idx] ? '(역)' : '') + '</span>';
+        return '<span class="' + (idx === focusIdx ? 'cur' : '') + '">' + c.name + (activeRevs[idx] ? '(거꾸로)' : '') + '</span>';
       }).join('') + '</div>' : '') +
       '<p class="note">' + (hasCustomDraw ? '타로 탭에서 뽑은 카드가 오늘 리딩에 반영됐어요.' : '타로 탭에서 직접 카드를 뽑으면 그 카드에 맞춰 오늘 리딩이 바뀝니다.') + '</p>' +
       '<button class="ghost" id="todayDrawBtn">' + (hasCustomDraw ? '타로 다시 뽑기' : '타로 직접 뽑기') + '</button>' +
