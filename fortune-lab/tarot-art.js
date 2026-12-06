@@ -328,7 +328,7 @@
       // 하단 카드명 배너
       '<rect x="20" y="232" width="140" height="36" rx="6" fill="#22193d" stroke="#c79a3b" stroke-width="1"/>' +
       '<text x="90" y="' + (reversed ? '248' : '255') + '" text-anchor="middle" font-family="Hahmlet,serif" font-size="13.5" font-weight="600" fill="#fdf8ec">' + card.name + '</text>' +
-      (reversed ? '<text x="90" y="262" text-anchor="middle" font-family="Pretendard,sans-serif" font-size="8.5" font-weight="600" letter-spacing="1" fill="#e9a97f">역방향</text>' : '') +
+      (reversed ? '<text x="90" y="262" text-anchor="middle" font-family="Pretendard,sans-serif" font-size="8.5" font-weight="600" letter-spacing="1" fill="#e9a97f">거꾸로</text>' : '') +
       '<line x1="20" y1="227" x2="160" y2="227" stroke="' + accent + '" stroke-width=".8" opacity=".4"/>' +
     '</svg>';
   }

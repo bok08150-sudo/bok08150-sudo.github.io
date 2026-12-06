@@ -198,7 +198,7 @@
     var posNames = spread === 'one' ? ['지금'] : (spread === 'love' ? ['내 마음', '상대 마음', '앞으로'] : ['과거', '현재', '앞으로']);
     var items = drawn.map(function (card, i) {
       var rev = !!reversed[i];
-      var dir = rev ? '역방향' : '정방향';
+      var dir = rev ? '거꾸로 뽑음' : '바로 뽑음';
       var phrase = rev ? card.rev : card.up;
       var detail;
       if (card.major && MAJOR_DEEP[card.name]) {
@@ -245,8 +245,8 @@
           parts.push(sMsg[topS]);
         }
       }
-      if (revs >= 2) parts.push('역방향이 ' + revs + '장이라 속도를 내서 밀기보다 막힌 데를 먼저 풀고 가는 쪽이 손해를 줄입니다.');
-      else if (revs === 0) parts.push('전부 정방향으로 열려 있어 지금 잡은 방향 그대로 밀어도 무리가 적습니다.');
+      if (revs >= 2) parts.push('거꾸로 나온 카드가 ' + revs + '장이라 속도를 내서 밀기보다 막힌 데를 먼저 풀고 가는 쪽이 손해를 줄입니다.');
+      else if (revs === 0) parts.push('세 장이 모두 바로 나와서 지금 잡은 방향 그대로 밀어도 무리가 적습니다.');
       summary = parts.join(' ');
     }
 
@@ -343,6 +343,13 @@
     sword: '확인 안 된 말은 옮기지 말고, 사실만 적어 두세요.',
     pent: '오늘 나갈 돈과 들어올 돈을 한 번 적어 보세요.'
   };
+  // 거꾸로 나온 카드일 때의 '오늘 할 일' — 멈추고 정리하는 쪽
+  var DO_REV_SUIT = {
+    wand: '오늘은 새로 벌이지 말고, 하던 것 하나만 끝내세요.',
+    cup: '서운한 말은 오늘 꺼내지 말고, 마음 정리부터 하세요.',
+    sword: '확인 안 된 말은 삼키고, 사실만 적어 두세요.',
+    pent: '결제와 약속은 오늘 미루고, 새는 돈부터 막으세요.'
+  };
 
   // 카드 한 장을 점집에서 말하듯 풀어 주는 문장
   function cardPlain(card, rev) {
@@ -354,10 +361,10 @@
     var s = SUIT_PLAIN[card.glyph] || SUIT_PLAIN.wand;
     var stage;
     if (card.id.indexOf('C') >= 0) {
-      stage = '사람 한 명의 기운이 판에 들어오는 카드예요.';
+      stage = '사람 한 명이 판에 들어오는 자리인데,';
     } else {
       var n = parseInt(card.mark, 10) || 1;
-      stage = n <= 3 ? '이제 막 시작하는 자리예요.' : (n <= 6 ? '한 고비 넘기는 자리예요.' : '거의 다 온 자리예요.');
+      stage = n <= 3 ? '이제 막 시작하는 자리인데,' : (n <= 6 ? '한 고비 넘기는 자리인데,' : '거의 다 온 자리인데,');
     }
     return s.intro + ' ' + stage + ' ' + (rev ? s.rev : s.up);
   }
@@ -418,17 +425,16 @@
 
     var story = [elIntro, cardLine + spreadTail, mbtiLine].filter(Boolean).join(' ');
 
-    // 헤드라인 — 카드의 한 줄에 오늘 태도를 붙임
-    var tag = focusRev ? focusCard.rev : focusCard.up;
-    var headline = '“' + tag + '” — 오늘은 ' + (focusRev ? '억지로 밀지 마세요' : '이 결로 가면 됩니다');
+    // 헤드라인 — 카드 이름을 앞세우고 오늘 태도를 한 줄로
+    var headline = '「' + focusCard.name + '」 ' + dirWord + ' — 오늘은 ' + (focusRev ? '밀지 말고 물러나세요' : '이 결로 가면 됩니다');
 
     // 할 일 / 피할 것
     var doOne = focusRev
-      ? '오늘은 새로 벌이지 말고, 하던 일 하나만 마무리하세요.'
+      ? (DO_REV_SUIT[focusCard.glyph] || '오늘은 새로 벌이지 말고, 하던 일 하나만 마무리하세요.')
       : (DO_MAJOR[focusCard.name] || DO_SUIT[focusCard.glyph] || '오늘 할 일 하나만 정해서 끝내세요.');
     var dontOne = t.chung
-      ? '오늘은 큰 계약, 즉흥적인 결제, 감정적인 말은 피하세요.'
-      : (focusRev ? '조급하게 밀어붙이거나 기분 따라 결정하는 것.' : '잘 풀린다고 확인 없이 대충 넘기는 것.');
+      ? '큰 계약, 즉흥적인 결제, 감정적인 말'
+      : (focusRev ? '조급하게 밀어붙이는 것, 기분 따라 결정하는 것' : '확인 없이 대충 넘기는 것, 잘 풀린다고 넘겨짚는 것');
 
     // 근거 ("왜 오늘 이런가") — 여기서만 전문 용어를 쓴다
     var sipMean = (global.Saju && global.Saju.SIPSUNG_MEAN) ? global.Saju.SIPSUNG_MEAN[p.sipseong.name] : '';

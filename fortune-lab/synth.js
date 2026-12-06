@@ -190,7 +190,7 @@
   function cardReading(r, card, reversed) {
     var dayEl = r.dayMaster.el;
     var phrase = reversed ? card.rev : card.up;
-    var dir = reversed ? '역방향' : '정방향';
+    var dir = reversed ? '거꾸로 뽑음' : '바로 뽑음';
     var rel = null;
 
     if (!card.major) {
