@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="운명연구소">
+  <defs>
+    <radialGradient id="sky" cx="30%" cy="22%" r="85%">
+      <stop offset="0" stop-color="#241a3d"/>
+      <stop offset="1" stop-color="#0b0a14"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc9"/>
+      <stop offset="1" stop-color="#d9b871"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#sky)"/>
+  <path d="M41 12a21 21 0 1 0 11 34A17 17 0 0 1 41 12Z" fill="url(#gold)"/>
+  <circle cx="47" cy="17" r="1.7" fill="#f0d9a8"/>
+  <path d="M50 26.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1 1-2.6Z" fill="#f0d9a8"/>
+</svg>
