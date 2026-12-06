@@ -252,7 +252,7 @@
   <nav class="tabs" role="tablist">
     <button data-tab="saju" class="on" role="tab">사주</button>
     <button data-tab="tarot" role="tab">타로</button>
-    <button data-tab="mbti" role="tab">성격</button>
+    <button data-tab="mbti" role="tab">MBTI</button>
     <button data-tab="today" role="tab">오늘</button>
   </nav>
 
@@ -304,7 +304,7 @@
 
     <section id="tab-mbti" hidden>
       <div class="panel" id="mbtiIntro">
-        <p class="eyebrow">성격 유형</p>
+        <p class="eyebrow">MBTI 성격 유형</p>
         <h2>16문항, 1분 반</h2>
         <p class="sub" style="margin-bottom:16px">정해진 답은 없어요. 요즘 내가 어느 쪽에 가까운지만 고르면 됩니다.</p>
         <button class="primary" id="mbtiStart">시작하기</button>
@@ -336,7 +336,7 @@
         <div class="chips" id="todayShortcuts" style="margin-bottom:0">
           <button data-go="saju">내 사주</button>
           <button data-go="tarot">타로 한 장</button>
-          <button data-go="mbti">성격 유형</button>
+          <button data-go="mbti">MBTI</button>
         </div>
       </div>
       <div class="panel" id="todayNoBirth" hidden>
@@ -508,7 +508,7 @@
 
     html += '<div class="panel"><p class="eyebrow">다음 한 걸음</p>' +
       '<p class="sub" style="margin-bottom:14px">이 기질, 평소 끄집어 쓰는 모습으로도 한번 확인해 보면 재밌습니다.</p>' +
-      '<button class="primary" id="toMbtiFromSaju">성격 유형 보기</button></div>';
+      '<button class="primary" id="toMbtiFromSaju">MBTI 보기</button></div>';
 
     box.innerHTML = html;
     var toM = document.getElementById('toMbtiFromSaju');
