@@ -321,7 +321,7 @@
       '<polygon points="16,266 20,270 16,274 12,270" fill="#b89242"/>' +
       '<polygon points="164,266 168,270 164,274 160,270" fill="#b89242"/>' +
       // 상단 번호 카르투슈
-      '<rect x="48" y="18" width="84" height="19" rx="9.5" fill="#22193d" stroke="#c79a3b" stroke-width=".9"/>' +
+      '<rect x="34" y="18" width="112" height="19" rx="9.5" fill="#22193d" stroke="#c79a3b" stroke-width=".9"/>' +
       '<text x="90" y="31" text-anchor="middle" font-family="Hahmlet,serif" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#f0d9a8">' + topLabel + '</text>' +
       // 중앙 일러스트 (역방향 시 180도 회전)
       '<g transform="translate(90,136)' + rotAttr + '">' + art + '</g>' +

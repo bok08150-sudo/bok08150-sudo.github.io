@@ -359,6 +359,7 @@
 <script src="mbti.js"></script>
 <script src="extra.js"></script>
 <script src="synth.js"></script>
+<script src="deep.js"></script>
 <script>
 (function(){
   'use strict';
@@ -462,6 +463,7 @@
       '<h2>' + r.dayMasterInfo.title + '</h2>' +
       '<p class="sub">' + r.dayMasterInfo.sub + '</p>' +
       '<p>' + r.dayMasterInfo.body + '</p>' +
+      (function(){ var dp = Deep.sajuAnalysis(r, todayNow); return '<p class="note" style="margin-top:10px; color:var(--ink)"><b>' + dp.iljuName + '</b> — ' + dp.iljuBody + '</p>'; })() +
       '<div class="keys">' + r.dayMasterInfo.keys.map(function(k){ return '<span>' + k + '</span>'; }).join('') + '</div>' +
       (function(){ var m = loadMbti(); if(!m) return ''; var line = Synth.dayMasterLine(r, m.code); return line ? '<p class="note">' + line + '</p>' : ''; })() +
       '</div>';
@@ -496,12 +498,28 @@
     if(!notes.length) notes.push('다섯 기운이 고르게 섞여 있어요. 어느 하나 크게 기울지 않아서, 컨디션이 흔들릴 때 원인을 찾기 쉬운 편입니다.');
     html += '<p class="note">' + notes.join(' ') + '</p></div>';
 
+    var dp = Deep.sajuAnalysis(r, todayNow);
+    var maxG = 1;
+    dp.groupOrder.forEach(function(g){ if(dp.groups[g] > maxG) maxG = dp.groups[g]; });
+    html += '<div class="panel"><p class="eyebrow">십성 균형 · 5대 기운</p><div class="els">' +
+      dp.groupOrder.map(function(g){
+        var c = dp.groups[g];
+        return '<div class="el"><span>' + g + '</span>' +
+          '<span class="bar"><i style="width:' + Math.round(c / maxG * 100) + '%"></i></span>' +
+          '<span class="num">' + c + '</span></div>';
+      }).join('') + '</div>' +
+      '<p class="note">' + dp.sipBody + '</p></div>';
+
     html += '<div class="panel"><p class="eyebrow">오늘과 견주면</p>' +
       '<h2>' + t.hanja + ' · ' + t.relation + '</h2>' +
       '<p class="sub">' + t.dateLabel + ' · ' + t.stem.k + t.stem.el + ' ' + t.branch.k + t.branch.el + ' · ' + t.relationMean + '</p>' +
       '<p class="tone">' + t.text + '</p>' +
       (t.chung ? '<span class="flag">내 일지와 부딪히는 날 — 급한 결정은 하루 미루세요</span>' : '') +
       '</div>';
+
+    html += '<div class="panel"><p class="eyebrow">올해 흐름</p>' +
+      '<h2>' + dp.yearTitle + '</h2>' +
+      '<p style="margin:8px 0 0">' + dp.yearBody + '</p></div>';
 
     html += '<div class="panel"><p class="eyebrow">다음 한 걸음</p>' +
       '<p class="sub" style="margin-bottom:14px">이 기질, 평소 끄집어 쓰는 모습으로도 한번 확인해 보면 재밌습니다.</p>' +
@@ -575,25 +593,18 @@
   }
 
   function showReading(){
-    var cfg = SPREADS[state.spread];
-    var lines = state.drawn.map(function(card, i){
-      var dir = state.reversed[i] ? '역방향' : '정방향';
-      var phrase = state.reversed[i] ? card.rev : card.up;
-      return '<li><b>' + cfg.pos[i] + '</b>' + card.name + ' · ' + dir + ' — ' + phrase + '</li>';
+    var rr = null;
+    if(state.birth){ try{ rr = Saju.calculate(state.birth); }catch(e){} }
+    var tr = Deep.tarotReading(state.drawn, state.reversed, state.spread, rr);
+    var lines = tr.items.map(function(it){
+      return '<li><b>' + it.pos + ' · ' + it.card.name + ' (' + it.dir + ')</b>' +
+        it.detail +
+        (it.sajuNote ? '<div style="margin-top:6px; font-size:13px; color:var(--gold)">내 사주로 읽으면 — ' + it.sajuNote + '</div>' : '') +
+        '</li>';
     }).join('');
-    var last = state.drawn[state.drawn.length - 1];
-    var closing = last.major ? CLOSING.major : (CLOSING[last.el && { '불':'wand', '물':'cup', '공기':'sword', '흙':'pent' }[last.el]] || CLOSING.major);
     var box = $('#reading');
-    var cardNote = '';
-    if(state.birth){
-      try{
-        var rr = Saju.calculate(state.birth);
-        var cr = Synth.cardReading(rr, last, state.reversed[state.reversed.length - 1]);
-        cardNote = '<p class="note">내 사주로 읽으면 — <b style="color:var(--gold)">' + cr.title + '</b> ' + cr.body + '</p>';
-      }catch(e){}
-    }
-    box.innerHTML = '<p class="eyebrow">읽기</p><ul class="lines">' + lines + '</ul>' +
-      '<p class="closing">' + closing + '</p>' + cardNote +
+    box.innerHTML = '<p class="eyebrow">심층 리딩</p><ul class="lines">' + lines + '</ul>' +
+      '<p class="closing">' + tr.summary + '</p>' +
       '<button class="primary" id="readingBridge" style="margin-top:16px">내 사주랑 겹쳐 보기</button>' +
       '<button class="ghost" id="readingSynth">종합 해석으로</button>' +
       '<button class="ghost" id="againBtn">다시 뽑기</button>';
@@ -689,6 +700,11 @@
       }
       html += '</div>';
     }
+
+    var life = Deep.synthLife(r, code);
+    html += '<div class="panel"><p class="eyebrow">영역별 풀이</p><ul class="lines">' +
+      life.map(function(x){ return '<li><b>' + x.label + '</b>' + x.text + '</li>'; }).join('') +
+      '</ul></div>';
 
     /* 5. 오늘 셋을 겹치면 */
     html += '<div class="panel"><p class="eyebrow">오늘 셋을 겹치면</p>' +
