@@ -267,10 +267,10 @@
       '금': '기준을 세워 불필요한 걸 잘라내고 완성도를 올리는 데 강합니다.',
       '수': '정보를 모으고 흐름을 읽어 틈새를 찾아내는 힘이 좋아요.'
     }[el]) + ' ' + ({
-      '비겁': '내 이름으로 직접 책임지는 구조에서 집중력이 제일 높고,',
-      '식상': '만들어서 결과물로 보여 주는 일에서 성과가 빠르며,',
-      '재성': '숫자와 실속이 바로 보이는 판에서 감각이 살아나고,',
-      '관성': '체계와 역할이 분명한 자리에서 신뢰를 얻으며,',
+      '비겁': '내 이름으로 직접 책임지는 구조에서 집중력이 제일 높습니다.',
+      '식상': '만들어서 결과물로 보여 주는 일에서 성과가 빠릅니다.',
+      '재성': '숫자와 실속이 바로 보이는 판에서 감각이 살아납니다.',
+      '관성': '체계와 역할이 분명한 자리에서 신뢰를 얻습니다.',
       '인성': '기획·분석·전문 지식을 파고드는 자리에서 두각을 나타냅니다.'
     }[grp]) + (ax ? (ax[3] === 'J' ? ' 마감과 순서가 잡혀 있어야 끝까지 갑니다.' : ' 틀이 너무 빡빡하면 답답해지니 자율성이 있어야 오래 갑니다.') : '');
 
@@ -304,7 +304,88 @@
     ];
   }
 
-  var api = { sajuAnalysis: sajuAnalysis, tarotReading: tarotReading, synthLife: synthLife };
+  /* ---------- 통합 스토리 (사주 + 뽑은 타로 + MBTI + 일진 한 문단) ---------- */
+  function composeStory(r, t, cards, revs, spread, code, now) {
+    now = now || new Date();
+    var el = r.dayMaster.el;
+    var p = global.Synth ? global.Synth.persona(r, code) : { type: null, fit: [], gap: [], sipseong: { name: '비견' } };
+    var idx = Math.min(cards.length - 1, cards.length === 3 ? 1 : 0);
+    var focusCard = cards[idx];
+    var focusRev = !!revs[idx];
+    var cr = global.Synth ? global.Synth.cardReading(r, focusCard, focusRev) : { title: '', body: '', advice: '', phrase: focusCard.up };
+
+    var elIntro = {
+      '목': '원래 앞으로 뻗어 나가야 직성이 풀리는 결인데',
+      '화': '원래 드러내고 분위기를 밝히는 쪽으로 손이 먼저 가는데',
+      '토': '원래 중심을 잡고 버티는 힘이 바탕인데',
+      '금': '원래 기준을 세워 불필요한 걸 자르는 쪽인데',
+      '수': '원래 흐름을 읽고 스며드는 감각이 먼저인데'
+    }[el];
+
+    var cardBridge = '';
+    if (focusCard.major) {
+      cardBridge = '지금 뽑힌 "' + focusCard.name + '(' + (focusRev ? '역방향' : '정방향') + ')" 흐름은 ' + cr.phrase + ' 쪽으로 판이 열려 있습니다.';
+    } else {
+      cardBridge = '오늘 마주한 "' + focusCard.name + '(' + (focusRev ? '역방향' : '정방향') + ')" 기운이 내 결을 ' +
+        (focusRev ? '살짝 흔들며 "' + cr.phrase + '" 신호를 보냅니다.' : '건드리며 "' + cr.phrase + '" 쪽으로 힘을 실어 줍니다.');
+    }
+
+    var spreadTail = '';
+    if (cards.length === 3) {
+      spreadTail = (spread === 'love'
+        ? ' 내 쪽("' + cards[0].name + '")에서 시작해 상대("' + cards[1].name + '")를 거쳐 결국 "' + cards[2].name + '" 자리로 모이는 흐름이에요.'
+        : ' 지나온 "' + cards[0].name + '"에서 현재 "' + cards[1].name + '"을 딛고 "' + cards[2].name + '" 쪽으로 넘어가는 중입니다.');
+    }
+
+    var ax = (code && code.length === 4) ? code.split('') : null;
+    var dayIdx = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 1)) / 86400000);
+    var mbtiLine = '';
+    if (ax && p.type) {
+      var pickAx = ax[dayIdx % 4];
+      var mbtiMap = {
+        E: '혼자 삭이기보다 누구와 말하면서 정리할수록 속도가 붙고,',
+        I: '주변 말에 휩쓸리기보다 혼자 조용히 정리한 뒤 움직여야 실수가 없고,',
+        S: '먼 계획보다 당장 손에 잡히는 한 가지부터 끝내는 게 맞고,',
+        N: '세부 조건을 따지기 전에 전체 방향이 맞는지부터 짚어야 덜 헤매고,',
+        T: '판단은 이미 서 있으니 이유 한 줄만 부드럽게 덧붙이면 마찰이 줄고,',
+        F: '마음 쓰는 건 좋지만 오늘만큼은 내 기준과 일정을 먼저 챙겨야 하고,',
+        J: '순서를 정해 두되 예상 밖 변수 들어올 빈칸 하나쯤 남겨 두면 편하고,',
+        P: '여러 개를 동시에 벌리기보다 하나만 끝내고 접는 편이 남는 게 많고,'
+      };
+      mbtiLine = ' 평소 ' + p.type.nick + '(' + code + ') 방식대로 ' + (mbtiMap[pickAx] || '');
+    }
+
+    var iljinTail = t.chung
+      ? ' 오늘은 내 일지와 부딪히는 날이라 큰 결정은 내일로 미루는 게 안전합니다.'
+      : ' ' + t.hanja + '(' + t.relation + ') 기운이 겹치는 오늘, ' + cr.advice;
+
+    var story = elIntro + ', ' + cardBridge + spreadTail + mbtiLine + iljinTail;
+
+    // 헤드라인
+    var headline = focusRev
+      ? '속도를 줄이고 "' + focusCard.name + '" 신호부터 챙기는 날'
+      : '"' + focusCard.name + '" 기운을 내 결대로 쓰는 날';
+
+    // 할 일 / 피할 것
+    var doOne = cr.advice;
+    var dontOne = t.chung
+      ? '충(沖)이 들어오는 날이니 즉흥적인 계약·결제·다툼은 피하세요.'
+      : (focusRev ? '흐름이 꺾여 있으니 무리해서 밀어붙이거나 감정에 기대지 마세요.' : '잘 풀리는 날일수록 확인 없이 대충 넘기는 실수를 피하세요.');
+
+    // 근거 ("왜 오늘 이런가")
+    var reasons = [
+      { label: '타고난 결', text: r.dayMasterInfo.title + ' · 가장 두터운 기운은 ' + p.sipseong.name + ' (' + p.core + ')' },
+      { label: '카드 대조', text: focusCard.name + '(' + (focusRev ? '역방향' : '정방향') + ') — ' + cr.title + ': ' + cr.body }
+    ];
+    if (p.type) {
+      reasons.push({ label: '성격 겹침', text: (p.fit[0] || p.gap[0] || p.type.line) });
+    }
+    reasons.push({ label: '오늘 일진', text: t.hanja + ' · 내게는 ' + t.relation + ' (' + t.relationMean + ')' });
+
+    return { headline: headline, story: story, doOne: doOne, dontOne: dontOne, reasons: reasons };
+  }
+
+  var api = { sajuAnalysis: sajuAnalysis, tarotReading: tarotReading, synthLife: synthLife, composeStory: composeStory };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.Deep = api;
 })(typeof window !== 'undefined' ? window : globalThis);

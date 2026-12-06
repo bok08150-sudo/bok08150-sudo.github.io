@@ -217,6 +217,23 @@
     font-size:11.5px; line-height:1.55; color:var(--muted); word-break:break-all;
     user-select:all; -webkit-user-select:all}
 
+  .subtabs{display:flex; gap:6px; margin:0 0 14px}
+  .subtabs button{flex:1; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--panel);
+    color:var(--muted); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer}
+  .subtabs button.on{border-color:var(--gold); color:var(--gold); background:rgba(217,184,113,.12)}
+  .story-lead{font-family:'Hahmlet',serif; font-size:17px; line-height:1.72; margin:8px 0 0; color:var(--ink)}
+  .do-dont{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+  .do-dont > div{padding:13px 14px; border-radius:12px; background:var(--panel2); font-size:13.5px; line-height:1.55}
+  .do-dont b{display:block; font-size:11.5px; letter-spacing:.14em; margin-bottom:5px; font-weight:700}
+  .do-dont .do b{color:var(--good)}
+  .do-dont .dont b{color:var(--warn)}
+  details.why{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
+  details.why summary{cursor:pointer; font-size:13.5px; color:var(--gold); font-weight:600; list-style:none}
+  details.why summary::-webkit-details-marker{display:none}
+  .card-chips{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0}
+  .card-chips span{padding:4px 10px; border-radius:999px; border:1px solid var(--line); font-size:12px; color:var(--muted)}
+  .card-chips span.cur{border-color:var(--gold); color:var(--gold)}
+
   footer{max-width:560px; margin:26px auto 0; padding:0 18px; color:var(--muted); font-size:12px; line-height:1.75; text-align:center}
   footer a{color:var(--gold); text-decoration:none; border-bottom:1px dotted var(--line)}
   .adslot{display:none}
@@ -237,42 +254,70 @@
   </header>
 
   <nav class="tabs" role="tablist">
-    <button data-tab="saju" class="on" role="tab">사주</button>
+    <button data-tab="today" class="on" role="tab">오늘</button>
+    <button data-tab="analysis" role="tab">나의 분석</button>
     <button data-tab="tarot" role="tab">타로</button>
-    <button data-tab="mbti" role="tab">MBTI</button>
-    <button data-tab="synth" role="tab">종합</button>
-    <button data-tab="today" role="tab">오늘</button>
   </nav>
 
   <main>
-    <section id="tab-saju">
-      <form id="birthForm" class="panel" autocomplete="off">
-        <p class="eyebrow">생년월일</p>
-        <label class="field"><span>이름 (없어도 됩니다)</span>
-          <input type="text" id="fName" inputmode="text" placeholder="예: 지우">
-        </label>
-        <label class="field"><span>태어난 날 (양력)</span>
-          <input type="date" id="fDate" required>
-        </label>
-        <div class="row2">
-          <label class="field"><span>태어난 시각</span>
-            <input type="time" id="fTime" value="12:00">
+    <section id="tab-today">
+      <div id="todayStoryBox"></div>
+    </section>
+
+    <section id="tab-analysis" hidden>
+      <div class="subtabs" id="analysisSubtabs">
+        <button data-sub="saju" class="on">사주팔자</button>
+        <button data-sub="mbti">MBTI</button>
+      </div>
+      <div id="sub-saju">
+        <form id="birthForm" class="panel" autocomplete="off">
+          <p class="eyebrow">생년월일</p>
+          <label class="field"><span>이름 (없어도 됩니다)</span>
+            <input type="text" id="fName" inputmode="text" placeholder="예: 지우">
           </label>
+          <label class="field"><span>태어난 날 (양력)</span>
+            <input type="date" id="fDate" required>
+          </label>
+          <div class="row2">
+            <label class="field"><span>태어난 시각</span>
+              <input type="time" id="fTime" value="12:00">
+            </label>
+          </div>
+          <label class="chk"><input type="checkbox" id="fUnknown"> 태어난 시각을 몰라요</label>
+          <label class="field"><span>혈액형 (선택 · 재미로만 봅니다)</span>
+            <select id="fBlood">
+              <option value="">모름</option>
+              <option value="A">A형</option>
+              <option value="B">B형</option>
+              <option value="O">O형</option>
+              <option value="AB">AB형</option>
+            </select>
+          </label>
+          <button type="submit" class="primary">사주 보기</button>
+          <p class="note">양력 기준이에요. 절기로 달을 나누고, 시각을 모르면 세 기둥으로 봅니다.</p>
+        </form>
+        <div id="sajuResult"></div>
+      </div>
+      <div id="sub-mbti" hidden>
+        <div class="panel" id="mbtiIntro">
+          <p class="eyebrow">MBTI 성격 유형</p>
+          <h2>16문항, 1분 반</h2>
+          <p class="sub" style="margin-bottom:16px">정해진 답은 없어요. 요즘 내가 어느 쪽에 가까운지만 고르면 됩니다.</p>
+          <button class="primary" id="mbtiStart">시작하기</button>
+          <p class="note">재미와 자기이해를 위한 간이 테스트예요. 공식 검사나 진단이 아닙니다.</p>
         </div>
-        <label class="chk"><input type="checkbox" id="fUnknown"> 태어난 시각을 몰라요</label>
-        <label class="field"><span>혈액형 (선택 · 재미로만 봅니다)</span>
-          <select id="fBlood">
-            <option value="">모름</option>
-            <option value="A">A형</option>
-            <option value="B">B형</option>
-            <option value="O">O형</option>
-            <option value="AB">AB형</option>
-          </select>
-        </label>
-        <button type="submit" class="primary">사주 보기</button>
-        <p class="note">양력 기준이에요. 절기로 달을 나누고, 시각을 모르면 세 기둥으로 봅니다.</p>
-      </form>
-      <div id="sajuResult"></div>
+        <div class="panel" id="mbtiQuiz" hidden>
+          <div class="qseg" id="qSeg"></div>
+          <p class="eyebrow" id="qAxis"></p>
+          <h2 id="qText" style="font-size:20px; line-height:1.45"></h2>
+          <div class="qopts">
+            <button class="qopt" id="qA"></button>
+            <button class="qopt" id="qB"></button>
+          </div>
+          <button class="qback" id="qBack">이전 문항</button>
+        </div>
+        <div id="mbtiResult"></div>
+      </div>
     </section>
 
     <section id="tab-tarot" hidden>
@@ -288,55 +333,6 @@
         <p class="note" id="deckHint">카드를 섞고, 뒤집힌 카드를 하나씩 눌러 확인하세요.</p>
       </div>
       <div id="reading" class="panel" hidden></div>
-    </section>
-
-    <section id="tab-mbti" hidden>
-      <div class="panel" id="mbtiIntro">
-        <p class="eyebrow">MBTI 성격 유형</p>
-        <h2>16문항, 1분 반</h2>
-        <p class="sub" style="margin-bottom:16px">정해진 답은 없어요. 요즘 내가 어느 쪽에 가까운지만 고르면 됩니다.</p>
-        <button class="primary" id="mbtiStart">시작하기</button>
-        <p class="note">재미와 자기이해를 위한 간이 테스트예요. 공식 검사나 진단이 아닙니다.</p>
-      </div>
-      <div class="panel" id="mbtiQuiz" hidden>
-        <div class="qseg" id="qSeg"></div>
-        <p class="eyebrow" id="qAxis"></p>
-        <h2 id="qText" style="font-size:20px; line-height:1.45"></h2>
-        <div class="qopts">
-          <button class="qopt" id="qA"></button>
-          <button class="qopt" id="qB"></button>
-        </div>
-        <button class="qback" id="qBack">이전 문항</button>
-      </div>
-      <div id="mbtiResult"></div>
-    </section>
-
-    <section id="tab-synth" hidden>
-      <div id="synthBox"></div>
-    </section>
-
-    <section id="tab-today" hidden>
-      <div class="panel">
-        <p class="eyebrow" id="todayDate">오늘</p>
-        <p class="iljin" id="todayIljin">—</p>
-        <p class="iljin-sub" id="todaySub"></p>
-        <p class="tone" id="todayTone"></p>
-      </div>
-      <div class="panel" id="todayCardPanel" hidden></div>
-      <div class="panel">
-        <p class="eyebrow">바로 가기</p>
-        <div class="chips" id="todayShortcuts" style="margin-bottom:0">
-          <button data-go="saju">내 사주</button>
-          <button data-go="tarot">타로 한 장</button>
-          <button data-go="mbti">MBTI</button>
-          <button data-go="synth">종합 해석</button>
-        </div>
-      </div>
-      <div class="panel" id="todayNoBirth" hidden>
-        <h2>내 사주와 견주려면</h2>
-        <p class="sub" style="margin-bottom:14px">오늘의 일진은 누구에게나 같지만, 그게 나에게 어떤 날인지는 일간에 따라 달라요.</p>
-        <button class="primary" id="goSaju">내 사주 먼저 보기</button>
-      </div>
     </section>
   </main>
 
@@ -379,22 +375,37 @@
   }
 
   /* ---------- 탭 ---------- */
+  var currentSub = 'saju';
+  function showSub(sub){
+    currentSub = sub;
+    ['saju','mbti'].forEach(function(s){
+      var el = $('#sub-' + s);
+      if(el) el.hidden = (s !== sub);
+    });
+    document.querySelectorAll('#analysisSubtabs button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-sub') === sub);
+    });
+  }
   function showTab(name){
-    ['saju','tarot','mbti','synth','today'].forEach(function(t){
+    if(name === 'saju'){ name = 'analysis'; showSub('saju'); }
+    else if(name === 'mbti'){ name = 'analysis'; showSub('mbti'); }
+    else if(name === 'synth'){ name = 'today'; }
+    ['today','analysis','tarot'].forEach(function(t){
       var sec = $('#tab-' + t);
       if(sec) sec.hidden = (t !== name);
     });
     document.querySelectorAll('nav.tabs button').forEach(function(b){
       b.classList.toggle('on', b.getAttribute('data-tab') === name);
     });
-    if(name === 'today') renderToday();
-    if(name === 'synth') renderSynth();
+    if(name === 'today') renderTodayStory();
     window.scrollTo({top:0, behavior:'smooth'});
   }
   document.querySelectorAll('nav.tabs button').forEach(function(b){
     b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
   });
-  $('#goSaju').addEventListener('click', function(){ showTab('saju'); });
+  document.querySelectorAll('#analysisSubtabs button').forEach(function(b){
+    b.addEventListener('click', function(){ showSub(b.getAttribute('data-sub')); });
+  });
 
   /* ---------- 사주 ---------- */
   function pad(n){ return (n<10?'0':'') + n; }
@@ -463,7 +474,7 @@
       '<h2>' + r.dayMasterInfo.title + '</h2>' +
       '<p class="sub">' + r.dayMasterInfo.sub + '</p>' +
       '<p>' + r.dayMasterInfo.body + '</p>' +
-      (function(){ var dp = Deep.sajuAnalysis(r, todayNow); return '<p class="note" style="margin-top:10px; color:var(--ink)"><b>' + dp.iljuName + '</b> — ' + dp.iljuBody + '</p>'; })() +
+      (function(){ var dp = Deep.sajuAnalysis(r, todayNow); return '<p class="note" style="margin-top:10px; color:var(--ink)">' + dp.iljuBody + '</p>'; })() +
       '<div class="keys">' + r.dayMasterInfo.keys.map(function(k){ return '<span>' + k + '</span>'; }).join('') + '</div>' +
       (function(){ var m = loadMbti(); if(!m) return ''; var line = Synth.dayMasterLine(r, m.code); return line ? '<p class="note">' + line + '</p>' : ''; })() +
       '</div>';
@@ -559,12 +570,52 @@
       '</span></button>';
   }
 
+  function todayKey(d){
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+  function saveDraw(){
+    try{
+      localStorage.setItem('fortune_draw_v1', JSON.stringify({
+        date: todayKey(), spread: state.spread,
+        ids: state.drawn.map(function(c){ return c.id; }),
+        reversed: state.reversed, flipped: state.flipped
+      }));
+    }catch(e){}
+  }
+  function loadDraw(){
+    try{
+      var raw = localStorage.getItem('fortune_draw_v1');
+      if(!raw) return false;
+      var d = JSON.parse(raw);
+      if(!d || d.date !== todayKey() || !d.ids || !d.ids.length) return false;
+      var deck = Tarot.buildDeck();
+      var byId = {};
+      deck.forEach(function(c){ byId[c.id] = c; });
+      var cards = d.ids.map(function(id){ return byId[id]; }).filter(Boolean);
+      if(cards.length !== d.ids.length) return false;
+      state.spread = d.spread || 'flow';
+      state.drawn = cards;
+      state.reversed = d.reversed || cards.map(function(){ return false; });
+      state.flipped = d.flipped || cards.map(function(){ return false; });
+      return true;
+    }catch(e){ return false; }
+  }
+  function setDraw(drawn, reversed, flipped){
+    state.drawn = drawn;
+    state.reversed = reversed;
+    state.flipped = flipped;
+    saveDraw();
+    renderTodayStory();
+  }
+
   function draw(){
     var cfg = SPREADS[state.spread];
     var deck = Tarot.shuffle(Tarot.buildDeck());
-    state.drawn = deck.slice(0, cfg.n);
-    state.reversed = state.drawn.map(function(){ return Math.random() < 0.42; });
-    state.flipped = state.drawn.map(function(){ return false; });
+    var drawn = deck.slice(0, cfg.n);
+    var reversed = drawn.map(function(){ return Math.random() < 0.42; });
+    var flipped = drawn.map(function(){ return false; });
+    setDraw(drawn, reversed, flipped);
     $('#deckRow').className = 'deck-row' + (cfg.n === 1 ? ' one' : '');
     $('#deckRow').innerHTML = state.drawn.map(cardHTML).join('');
     $('#reading').hidden = true;
@@ -575,21 +626,15 @@
     });
   }
 
-  var CLOSING = {
-    wand: '움직이는 쪽으로 기울면 답이 빨라져요.',
-    cup: '마음이 어디로 가는지 먼저 확인해 보세요.',
-    sword: '생각을 말로 꺼내 놓으면 정리가 됩니다.',
-    pent: '작게라도 손에 잡히는 걸 하나 만드세요.',
-    major: '카드가 가리키는 건 결국 지금 이 자리예요.'
-  };
-
   function flip(i){
     if(state.flipped[i]) return;
     state.flipped[i] = true;
+    saveDraw();
     var el = document.querySelector('#deckRow .tcard[data-i="' + i + '"]');
     if(el){ el.classList.add('flipped'); el.classList.remove('hint'); }
     if(state.flipped.every(Boolean)) showReading();
     else $('#deckHint').textContent = '남은 카드를 눌러 주세요.';
+    renderTodayStory();
   }
 
   function showReading(){
@@ -605,8 +650,8 @@
     var box = $('#reading');
     box.innerHTML = '<p class="eyebrow">심층 리딩</p><ul class="lines">' + lines + '</ul>' +
       '<p class="closing">' + tr.summary + '</p>' +
-      '<button class="primary" id="readingBridge" style="margin-top:16px">내 사주랑 겹쳐 보기</button>' +
-      '<button class="ghost" id="readingSynth">종합 해석으로</button>' +
+      '<button class="primary" id="readingSynth" style="margin-top:16px">오늘 통합 리딩에서 보기</button>' +
+      '<button class="ghost" id="readingBridge">내 사주 · MBTI 보기</button>' +
       '<button class="ghost" id="againBtn">다시 뽑기</button>';
     box.hidden = false;
     var rBridge = document.getElementById('readingBridge');
@@ -624,151 +669,115 @@
       document.querySelectorAll('#spreadChips button').forEach(function(x){ x.classList.remove('on'); });
       b.classList.add('on');
       state.spread = b.getAttribute('data-spread');
-      state.drawn = []; state.flipped = []; state.reversed = [];
+      setDraw([], [], []);
       $('#deckRow').innerHTML = '';
       $('#reading').hidden = true;
       $('#deckHint').textContent = '카드를 섞고, 뒤집힌 카드를 하나씩 눌러 확인하세요.';
     });
   });
 
-  /* ---------- 종합 ---------- */
+  /* ---------- 오늘 통합 스토리 ---------- */
   function dateLabelOf(d){
     return d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + ['일','월','화','수','목','금','토'][d.getDay()] + '요일';
   }
 
-  function renderSynth(){
-    var box = $('#synthBox');
+  function renderTodayStory(){
+    var box = $('#todayStoryBox');
     if(!box) return;
+    var now = new Date();
+    var dateLabel = dateLabelOf(now);
     var b = state.birth;
+
     if(!b){
-      box.innerHTML = '<div class="panel"><p class="eyebrow">종합 해석</p>' +
-        '<h2>셋을 겹치면 사람이 보입니다</h2>' +
-        '<p class="sub">사주는 타고난 재료, MBTI는 평소 쓰는 손버릇, 타로는 오늘 지나가는 국면이에요. 하나만 봐도 되지만 셋을 겹치면 겹치는 곳과 어긋나는 곳이 드러납니다.</p>' +
-        '<button class="primary" id="synthToSaju">생년월일 넣고 시작하기</button></div>';
-      var sb = document.getElementById('synthToSaju');
-      if(sb) sb.addEventListener('click', function(){ showTab('saju'); });
+      box.innerHTML = '<div class="panel"><p class="eyebrow">' + dateLabel + '</p>' +
+        '<h2>셋을 겹치면 오늘이 보입니다</h2>' +
+        '<p class="sub">생년월일만 넣으면 내 사주·MBTI·뽑은 타로 카드가 한 화면에서 하나로 이어집니다.</p>' +
+        '<button class="primary" id="todayGoSaju">생년월일 넣고 시작하기</button></div>' +
+        '<div class="panel"><p class="eyebrow">타로만 먼저 보려면</p>' +
+        '<p class="sub" style="margin-bottom:14px">타로 탭에서 카드를 뽑으면 바로 리딩해 드려요.</p>' +
+        '<button class="ghost" id="todayGoTarot" style="margin-top:0">타로 뽑으러 가기</button></div>';
+      var gs = document.getElementById('todayGoSaju');
+      if(gs) gs.addEventListener('click', function(){ showTab('saju'); });
+      var gt = document.getElementById('todayGoTarot');
+      if(gt) gt.addEventListener('click', function(){ showTab('tarot'); });
       return;
     }
 
-    var r, t, d, p, tr;
-    try{ r = Saju.calculate(b); }
-    catch(e){
-      box.innerHTML = '<div class="panel"><p class="note">사주 계산이 안 됐어요. 생년월일을 다시 확인해 주세요.</p></div>';
-      return;
-    }
+    var r, t;
+    try{ r = Saju.calculate(b); t = Saju.today(now, r); }
+    catch(e){ box.innerHTML = '<div class="panel"><p class="note">생년월일을 다시 확인해 주세요.</p></div>'; return; }
+
     var m = loadMbti();
     var code = m ? m.code : null;
-    var now = new Date();
-    t = Saju.today(now, r);
-    var seed = dateLabelOf(now) + '|' + b.y + b.m + b.d + '|' + (b.hour || 0);
-    d = Tarot.dailyCard(seed);
-    p = Synth.persona(r, code);
-    tr = Synth.todayReading(r, t, d.card, d.reversed, code, now);
-    var html = '';
+    var p = Synth.persona(r, code);
+    var z = Extra.zodiacOf(b.m, b.d);
 
-    /* 1. 한 사람으로 */
-    html += '<div class="panel"><p class="eyebrow">한 사람으로 묶으면</p>' +
-      '<h2>' + r.dayMasterInfo.sub + '</h2>' +
-      '<p class="sub">' + (p.type ? p.type.nick + ' · ' + code : '성격 유형은 아직 안 넣었어요') + '</p>' +
-      '<p>' + p.summary + '</p>' +
-      '<div class="keys">' + r.dayMasterInfo.keys.map(function(k){ return '<span>' + k + '</span>'; }).join('') +
-      (p.type ? p.type.keys.map(function(k){ return '<span>' + k + '</span>'; }).join('') : '') + '</div></div>';
-
-    /* 2. 타고난 재료 */
-    html += '<div class="panel"><p class="eyebrow">타고난 재료 · 사주</p>' +
-      '<h2>' + r.dayMasterInfo.title + '</h2>' +
-      '<p class="sub">' + p.core + '</p>' +
-      '<p style="margin:0 0 10px">' + p.sipseongLine + '</p>' +
-      '<p class="note" style="margin-top:0; color:var(--gold)">가장 두터운 기운은 ' + p.sipseong.name + '이에요. ' + (Saju.SIPSUNG_MEAN[p.sipseong.name] || '') + '이 바탕에 깔려 있습니다.</p></div>';
-
-    /* 3·4. 겹치는 곳 / 어긋나는 곳 */
-    if(p.type){
-      html += '<div class="panel"><p class="eyebrow">겹치는 곳</p>';
-      if(p.fit.length){
-        html += '<ul class="lines">' + p.fit.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ul>';
-      } else {
-        html += '<p>겹치는 자리가 거의 없어요. 타고난 결과 평소 방식이 서로 다른 방향을 봐서, 지칠 때 이유를 찾기 어려운 편입니다.</p>';
+    var hasCustomDraw = state.drawn.length > 0 && state.flipped.some(Boolean);
+    var activeCards = [], activeRevs = [];
+    if(hasCustomDraw){
+      for(var i = 0; i < state.drawn.length; i++){
+        if(state.flipped[i]){ activeCards.push(state.drawn[i]); activeRevs.push(!!state.reversed[i]); }
       }
-      html += '</div>';
-
-      html += '<div class="panel"><p class="eyebrow">어긋나는 곳</p>';
-      if(p.gap.length){
-        html += '<ul class="lines">' + p.gap.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ul>' +
-          '<p class="note">어긋난다고 틀린 건 아니에요. 재료는 그대로인데 쓰는 방식을 바꾸면 되는 자리입니다.</p>';
-      } else {
-        html += '<p>네 축이 다 타고난 결과 같은 방향이에요. 흔들릴 일이 적은 대신, 자기 방식이 굳으면 바꾸기 어렵습니다.</p>';
-      }
-      html += '</div>';
+    } else {
+      var seed = dateLabel + '|' + b.y + b.m + b.d + '|' + (b.hour || 0);
+      var dc = Tarot.dailyCard(seed);
+      activeCards = [dc.card]; activeRevs = [dc.reversed];
     }
 
+    var cs = Deep.composeStory(r, t, activeCards, activeRevs, state.spread, code, now);
+    var focusIdx = Math.min(activeCards.length - 1, activeCards.length === 3 ? 1 : 0);
+    var focusCard = activeCards[focusIdx], focusRev = activeRevs[focusIdx];
     var life = Deep.synthLife(r, code);
-    html += '<div class="panel"><p class="eyebrow">영역별 풀이</p><ul class="lines">' +
-      life.map(function(x){ return '<li><b>' + x.label + '</b>' + x.text + '</li>'; }).join('') +
-      '</ul></div>';
+    var week = Synth.weekAdvice(r, code);
 
-    /* 5. 오늘 셋을 겹치면 */
-    html += '<div class="panel"><p class="eyebrow">오늘 셋을 겹치면</p>' +
-      '<p class="sub">' + dateLabelOf(now) + '</p>' +
-      tr.lines.map(function(s){ return '<p style="margin:0 0 10px">' + s + '</p>'; }).join('') +
-      '<p class="tone">오늘의 한 수 — ' + tr.action + '</p>' +
-      (t.chung ? '<span class="flag">내 일지와 부딪히는 날</span>' : '') +
-      '</div>';
-
-    /* 6. 이번 주 */
-    html += '<div class="panel"><p class="eyebrow">이번 주 한 가지</p>' +
-      '<p style="margin:0">' + Synth.weekAdvice(r, code) + '</p></div>';
-
-    /* 7. 버튼 */
+    var html = '';
     html += '<div class="panel">' +
-      (p.type ? '<button class="ghost" id="synthMbti" style="margin-top:0">MBTI 다시 하기</button>'
-              : '<button class="primary" id="synthMbti">MBTI 하고 더 촘촘하게</button>') +
-      '<button class="ghost" id="synthTarot">타로 한 장 뽑기</button>' +
-      '<p class="note">세 체계는 서로 다른 지도예요. 겹치는 곳은 사실처럼, 어긋나는 곳은 참고로 읽으세요. 결과는 재미를 위한 콘텐츠입니다.</p></div>';
+      '<p class="eyebrow">' + dateLabel + ' · ' + t.hanja + ' (' + t.relation + ')</p>' +
+      '<h2>' + cs.headline + '</h2>' +
+      '<p class="sub">' + r.dayMasterInfo.title + (p.type ? ' · ' + p.type.nick + '(' + code + ')' : '') + '</p>' +
+      '<p class="story-lead">' + cs.story + '</p>' +
+      (t.chung ? '<span class="flag">내 일지와 부딪히는 날 — 큰 결정은 하루 미루세요</span>' : '') +
+      '<div class="do-dont">' +
+        '<div class="do"><b>오늘 할 일</b>' + cs.doOne + '</div>' +
+        '<div class="dont"><b>오늘 피할 것</b>' + cs.dontOne + '</div>' +
+      '</div>' +
+      '<details class="why"><summary>왜 오늘 이런가 (근거 보기)</summary>' +
+        '<ul class="lines" style="margin-top:10px">' +
+          cs.reasons.map(function(x){ return '<li><b>' + x.label + '</b>' + x.text + '</li>'; }).join('') +
+        '</ul>' +
+      '</details>' +
+    '</div>';
+
+    html += '<div class="panel">' +
+      '<p class="eyebrow">' + (hasCustomDraw ? '방금 뽑은 타로 연동됨' : '오늘의 기본 카드') + '</p>' +
+      '<div class="mini-card">' +
+        '<div class="tface tfront">' + TarotArt.frontSVG(focusCard, focusRev) + '</div>' +
+        '<div><h2 style="font-size:19px">' + focusCard.name + (focusRev ? ' · 역방향' : '') + '</h2>' +
+        '<p class="sub" style="margin:6px 0 0">' + (focusRev ? focusCard.rev : focusCard.up) + '</p></div>' +
+      '</div>' +
+      (activeCards.length > 1 ? '<div class="card-chips">' + activeCards.map(function(c, idx){
+        return '<span class="' + (idx === focusIdx ? 'cur' : '') + '">' + c.name + (activeRevs[idx] ? '(역)' : '') + '</span>';
+      }).join('') + '</div>' : '') +
+      '<p class="note">' + (hasCustomDraw ? '타로 탭에서 뽑은 카드가 오늘 리딩에 반영됐어요.' : '타로 탭에서 직접 카드를 뽑으면 그 카드에 맞춰 오늘 리딩이 바뀝니다.') + '</p>' +
+      '<button class="ghost" id="todayDrawBtn">' + (hasCustomDraw ? '타로 다시 뽑기' : '타로 직접 뽑기') + '</button>' +
+    '</div>';
+
+    html += '<div class="panel"><p class="eyebrow">영역별 풀이 · ' + r.dayMasterInfo.sub + '</p><ul class="lines">' +
+      life.map(function(x){ return '<li><b>' + x.label + '</b>' + x.text + '</li>'; }).join('') +
+      '</ul>' +
+      '<p class="note"><b style="color:var(--gold)">이번 주 한 가지</b> — ' + week + '</p>' +
+      '<p class="note">' + z.sym + ' ' + z.name + ' — ' + Extra.dailyLine(z.key, dateLabel) + '</p>' +
+      (p.type ? '' : '<button class="primary" id="todayToMbti" style="margin-top:14px">MBTI 넣고 더 정확히 보기</button>') +
+    '</div>';
 
     box.innerHTML = html;
-    var sm = document.getElementById('synthMbti');
-    if(sm) sm.addEventListener('click', function(){ showTab('mbti'); });
-    var st = document.getElementById('synthTarot');
-    if(st) st.addEventListener('click', function(){ showTab('tarot'); });
+    var td = document.getElementById('todayDrawBtn');
+    if(td) td.addEventListener('click', function(){ showTab('tarot'); });
+    var tm = document.getElementById('todayToMbti');
+    if(tm) tm.addEventListener('click', function(){ showTab('mbti'); });
   }
-
-  /* ---------- 오늘 ---------- */
-  function renderToday(){
-    var now = new Date();
-    var days = ['일','월','화','수','목','금','토'];
-    var dateLabel = now.getFullYear() + '년 ' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()] + '요일';
-    $('#todayDate').textContent = dateLabel;
-
-    var b = state.birth;
-    var noCardYet = $('#todayCardPanel');
-    if(!b){
-      $('#todayNoBirth').hidden = false;
-      noCardYet.hidden = true;
-      $('#todayIljin').textContent = '—';
-      $('#todaySub').textContent = '';
-      $('#todayTone').textContent = '사주를 먼저 넣으면 오늘을 내 일간과 견줘서 읽어 드려요.';
-      return;
-    }
-    var r = Saju.calculate(b);
-    var t = Saju.today(now, r);
-    $('#todayNoBirth').hidden = true;
-    $('#todayIljin').textContent = t.hanja;
-    $('#todaySub').textContent = t.stem.k + t.stem.el + ' ' + t.branch.k + t.branch.el + ' · ' + t.branch.animal + ' · 내게는 ' + t.relation;
-    $('#todayTone').innerHTML = t.text + (t.chung ? '<br><span class="flag">내 일지와 부딪히는 날 — 급한 결정은 미루세요</span>' : '');
-
-    var seed = dateLabel + '|' + b.y + b.m + b.d + '|' + (b.hour || 0);
-    var d = Tarot.dailyCard(seed);
-    var zt = Extra.zodiacOf(b.m, b.d);
-    noCardYet.hidden = false;
-    noCardYet.innerHTML = '<p class="eyebrow">오늘의 카드</p>' +
-      '<div class="mini-card">' +
-        '<div class="tface tfront">' + TarotArt.frontSVG(d.card, d.reversed) + '</div>' +
-        '<div><h2 style="font-size:19px">' + d.card.name + (d.reversed ? ' · 역방향' : '') + '</h2>' +
-        '<p class="sub" style="margin:6px 0 0">' + (d.reversed ? d.card.rev : d.card.up) + '</p></div>' +
-      '</div>' +
-      '<p class="note">오늘 날짜와 생년월일로 한 장만 정해집니다. 내일은 다른 카드가 나와요.</p>' +
-      '<p class="note">' + zt.sym + ' ' + zt.name + ' — ' + Extra.dailyLine(zt.key, dateLabel) + '</p>';
-  }
+  function renderToday(){ renderTodayStory(); }
+  function renderSynth(){ renderTodayStory(); }
 
   /* ---------- 성격 유형 ---------- */
   var mbti = { answers: [], step: 0 };
@@ -1009,6 +1018,18 @@
 
   /* ---------- 시작 ---------- */
   state.birth = loadBirth();
+  if(loadDraw()){
+    document.querySelectorAll('#spreadChips button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-spread') === state.spread);
+    });
+    $('#deckRow').className = 'deck-row' + (state.drawn.length === 1 ? ' one' : '');
+    $('#deckRow').innerHTML = state.drawn.map(cardHTML).join('');
+    document.querySelectorAll('#deckRow .tcard').forEach(function(el, idx){
+      if(state.flipped[idx]){ el.classList.add('flipped'); el.classList.remove('hint'); }
+      el.addEventListener('click', function(){ flip(idx); });
+    });
+    if(state.flipped.every(Boolean)) showReading();
+  }
   var sharedRes = parseShared();
   var savedRes = loadMbti();
   if(sharedRes){
@@ -1018,18 +1039,13 @@
     document.getElementById('mbtiIntro').hidden = true;
     renderMbtiResult(savedRes);
   }
-  document.querySelectorAll('#todayShortcuts button').forEach(function(b){
-    b.addEventListener('click', function(){ showTab(b.getAttribute('data-go')); });
-  });
   if(state.birth){
     fillForm(state.birth);
     renderSaju();
-    showTab('saju');
-  } else {
-    $('#todayNoBirth').hidden = false;
   }
-  renderToday();
+  renderTodayStory();
   if(sharedRes) showTab('mbti');
+  else showTab('today');
 })();
 </script>
 </body>
