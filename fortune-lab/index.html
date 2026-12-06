@@ -83,8 +83,8 @@
 
   nav.tabs{display:flex; gap:6px; margin:20px 0 18px; padding:5px;
     border:1px solid var(--line); border-radius:999px; background:var(--panel)}
-  nav.tabs button{flex:1; min-width:0; padding:9px 6px; border:0; border-radius:999px; background:transparent;
-    color:var(--muted); font-family:inherit; font-size:14.5px; font-weight:600; letter-spacing:.02em; cursor:pointer;
+  nav.tabs button{flex:1; min-width:0; padding:9px 4px; border:0; border-radius:999px; background:transparent;
+    color:var(--muted); font-family:inherit; font-size:13.5px; font-weight:600; letter-spacing:.01em; cursor:pointer;
     transition:background .18s, color .18s}
   nav.tabs button.on{background:var(--gold); color:#14101f}
   @media (prefers-color-scheme: light){ nav.tabs button.on{color:#fffdf7} }
@@ -253,6 +253,7 @@
     <button data-tab="saju" class="on" role="tab">사주</button>
     <button data-tab="tarot" role="tab">타로</button>
     <button data-tab="mbti" role="tab">MBTI</button>
+    <button data-tab="synth" role="tab">종합</button>
     <button data-tab="today" role="tab">오늘</button>
   </nav>
 
@@ -323,6 +324,10 @@
       <div id="mbtiResult"></div>
     </section>
 
+    <section id="tab-synth" hidden>
+      <div id="synthBox"></div>
+    </section>
+
     <section id="tab-today" hidden>
       <div class="panel">
         <p class="eyebrow" id="todayDate">오늘</p>
@@ -337,6 +342,7 @@
           <button data-go="saju">내 사주</button>
           <button data-go="tarot">타로 한 장</button>
           <button data-go="mbti">MBTI</button>
+          <button data-go="synth">종합 해석</button>
         </div>
       </div>
       <div class="panel" id="todayNoBirth" hidden>
@@ -364,6 +370,7 @@
 <script src="tarot.js"></script>
 <script src="mbti.js"></script>
 <script src="extra.js"></script>
+<script src="synth.js"></script>
 <script>
 (function(){
   'use strict';
@@ -384,7 +391,7 @@
 
   /* ---------- 탭 ---------- */
   function showTab(name){
-    ['saju','tarot','mbti','today'].forEach(function(t){
+    ['saju','tarot','mbti','synth','today'].forEach(function(t){
       var sec = $('#tab-' + t);
       if(sec) sec.hidden = (t !== name);
     });
@@ -392,6 +399,7 @@
       b.classList.toggle('on', b.getAttribute('data-tab') === name);
     });
     if(name === 'today') renderToday();
+    if(name === 'synth') renderSynth();
     window.scrollTo({top:0, behavior:'smooth'});
   }
   document.querySelectorAll('nav.tabs button').forEach(function(b){
@@ -467,6 +475,7 @@
       '<p class="sub">' + r.dayMasterInfo.sub + '</p>' +
       '<p>' + r.dayMasterInfo.body + '</p>' +
       '<div class="keys">' + r.dayMasterInfo.keys.map(function(k){ return '<span>' + k + '</span>'; }).join('') + '</div>' +
+      (function(){ var m = loadMbti(); if(!m) return ''; var line = Synth.dayMasterLine(r, m.code); return line ? '<p class="note">' + line + '</p>' : ''; })() +
       '</div>';
 
     html += '<div class="panel"><p class="eyebrow">별자리</p>' +
@@ -523,6 +532,7 @@
     saveBirth(b);
     renderSaju();
     renderToday();
+    renderSynth();
     var res = $('#sajuResult');
     if(res && res.scrollIntoView) res.scrollIntoView({behavior:'smooth', block:'start'});
   });
@@ -606,13 +616,24 @@
     var last = state.drawn[state.drawn.length - 1];
     var closing = last.major ? CLOSING.major : (CLOSING[last.el && { '불':'wand', '물':'cup', '공기':'sword', '흙':'pent' }[last.el]] || CLOSING.major);
     var box = $('#reading');
+    var cardNote = '';
+    if(state.birth){
+      try{
+        var rr = Saju.calculate(state.birth);
+        var cr = Synth.cardReading(rr, last, state.reversed[state.reversed.length - 1]);
+        cardNote = '<p class="note">내 사주로 읽으면 — <b style="color:var(--gold)">' + cr.title + '</b> ' + cr.body + '</p>';
+      }catch(e){}
+    }
     box.innerHTML = '<p class="eyebrow">읽기</p><ul class="lines">' + lines + '</ul>' +
-      '<p class="closing">' + closing + '</p>' +
+      '<p class="closing">' + closing + '</p>' + cardNote +
       '<button class="primary" id="readingBridge" style="margin-top:16px">내 사주랑 겹쳐 보기</button>' +
+      '<button class="ghost" id="readingSynth">종합 해석으로</button>' +
       '<button class="ghost" id="againBtn">다시 뽑기</button>';
     box.hidden = false;
     var rBridge = document.getElementById('readingBridge');
     if(rBridge) rBridge.addEventListener('click', function(){ showTab('saju'); });
+    var rSynth = document.getElementById('readingSynth');
+    if(rSynth) rSynth.addEventListener('click', function(){ showTab('synth'); });
     $('#deckHint').textContent = '다시 보고 싶으면 위쪽에서 섞어요.';
     var again = document.getElementById('againBtn');
     if(again) again.addEventListener('click', draw);
@@ -630,6 +651,102 @@
       $('#deckHint').textContent = '카드를 섞고, 뒤집힌 카드를 하나씩 눌러 확인하세요.';
     });
   });
+
+  /* ---------- 종합 ---------- */
+  function dateLabelOf(d){
+    return d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + ['일','월','화','수','목','금','토'][d.getDay()] + '요일';
+  }
+
+  function renderSynth(){
+    var box = $('#synthBox');
+    if(!box) return;
+    var b = state.birth;
+    if(!b){
+      box.innerHTML = '<div class="panel"><p class="eyebrow">종합 해석</p>' +
+        '<h2>셋을 겹치면 사람이 보입니다</h2>' +
+        '<p class="sub">사주는 타고난 재료, MBTI는 평소 쓰는 손버릇, 타로는 오늘 지나가는 국면이에요. 하나만 봐도 되지만 셋을 겹치면 겹치는 곳과 어긋나는 곳이 드러납니다.</p>' +
+        '<button class="primary" id="synthToSaju">생년월일 넣고 시작하기</button></div>';
+      var sb = document.getElementById('synthToSaju');
+      if(sb) sb.addEventListener('click', function(){ showTab('saju'); });
+      return;
+    }
+
+    var r, t, d, p, tr;
+    try{ r = Saju.calculate(b); }
+    catch(e){
+      box.innerHTML = '<div class="panel"><p class="note">사주 계산이 안 됐어요. 생년월일을 다시 확인해 주세요.</p></div>';
+      return;
+    }
+    var m = loadMbti();
+    var code = m ? m.code : null;
+    var now = new Date();
+    t = Saju.today(now, r);
+    var seed = dateLabelOf(now) + '|' + b.y + b.m + b.d + '|' + (b.hour || 0);
+    d = Tarot.dailyCard(seed);
+    p = Synth.persona(r, code);
+    tr = Synth.todayReading(r, t, d.card, d.reversed, code, now);
+    var html = '';
+
+    /* 1. 한 사람으로 */
+    html += '<div class="panel"><p class="eyebrow">한 사람으로 묶으면</p>' +
+      '<h2>' + r.dayMasterInfo.sub + '</h2>' +
+      '<p class="sub">' + (p.type ? p.type.nick + ' · ' + code : '성격 유형은 아직 안 넣었어요') + '</p>' +
+      '<p>' + p.summary + '</p>' +
+      '<div class="keys">' + r.dayMasterInfo.keys.map(function(k){ return '<span>' + k + '</span>'; }).join('') +
+      (p.type ? p.type.keys.map(function(k){ return '<span>' + k + '</span>'; }).join('') : '') + '</div></div>';
+
+    /* 2. 타고난 재료 */
+    html += '<div class="panel"><p class="eyebrow">타고난 재료 · 사주</p>' +
+      '<h2>' + r.dayMasterInfo.title + '</h2>' +
+      '<p class="sub">' + p.core + '</p>' +
+      '<p style="margin:0 0 10px">' + p.sipseongLine + '</p>' +
+      '<p class="note" style="margin-top:0; color:var(--gold)">가장 두터운 기운은 ' + p.sipseong.name + ' — ' + (Saju.SIPSUNG_MEAN[p.sipseong.name] || '') + '</p></div>';
+
+    /* 3·4. 겹치는 곳 / 어긋나는 곳 */
+    if(p.type){
+      html += '<div class="panel"><p class="eyebrow">겹치는 곳</p>';
+      if(p.fit.length){
+        html += '<ul class="lines">' + p.fit.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ul>';
+      } else {
+        html += '<p>겹치는 자리가 거의 없어요. 타고난 결과 평소 방식이 서로 다른 방향을 봐서, 지칠 때 이유를 찾기 어려운 편입니다.</p>';
+      }
+      html += '</div>';
+
+      html += '<div class="panel"><p class="eyebrow">어긋나는 곳</p>';
+      if(p.gap.length){
+        html += '<ul class="lines">' + p.gap.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ul>' +
+          '<p class="note">어긋난다고 틀린 건 아니에요. 재료는 그대로인데 쓰는 방식을 바꾸면 되는 자리입니다.</p>';
+      } else {
+        html += '<p>네 축이 다 타고난 결과 같은 방향이에요. 흔들릴 일이 적은 대신, 자기 방식이 굳으면 바꾸기 어렵습니다.</p>';
+      }
+      html += '</div>';
+    }
+
+    /* 5. 오늘 셋을 겹치면 */
+    html += '<div class="panel"><p class="eyebrow">오늘 셋을 겹치면</p>' +
+      '<p class="sub">' + dateLabelOf(now) + '</p>' +
+      tr.lines.map(function(s){ return '<p style="margin:0 0 10px">' + s + '</p>'; }).join('') +
+      '<p class="tone">오늘의 한 수 — ' + tr.action + '</p>' +
+      (t.chung ? '<span class="flag">내 일지와 부딪히는 날</span>' : '') +
+      '</div>';
+
+    /* 6. 이번 주 */
+    html += '<div class="panel"><p class="eyebrow">이번 주 한 가지</p>' +
+      '<p style="margin:0">' + Synth.weekAdvice(r, code) + '</p></div>';
+
+    /* 7. 버튼 */
+    html += '<div class="panel">' +
+      (p.type ? '<button class="ghost" id="synthMbti" style="margin-top:0">MBTI 다시 하기</button>'
+              : '<button class="primary" id="synthMbti">MBTI 하고 더 촘촘하게</button>') +
+      '<button class="ghost" id="synthTarot">타로 한 장 뽑기</button>' +
+      '<p class="note">세 체계는 서로 다른 지도예요. 겹치는 곳은 사실처럼, 어긋나는 곳은 참고로 읽으세요. 결과는 재미를 위한 콘텐츠입니다.</p></div>';
+
+    box.innerHTML = html;
+    var sm = document.getElementById('synthMbti');
+    if(sm) sm.addEventListener('click', function(){ showTab('mbti'); });
+    var st = document.getElementById('synthTarot');
+    if(st) st.addEventListener('click', function(){ showTab('tarot'); });
+  }
 
   /* ---------- 오늘 ---------- */
   function renderToday(){
@@ -797,11 +914,10 @@
       var r2 = null;
       try{ r2 = Saju.calculate(birth); }catch(e){}
       if(r2){
-        var el = Saju.ELS.slice().sort(function(x, y){ return r2.counts[y] - r2.counts[x]; })[0];
-        html += '<p style="margin:0 0 10px">' + (Mbti.DAY_MASTER[r2.dayMaster.k] || '') + '</p>' +
-          '<p class="note" style="margin-top:0">' + (Mbti.ELEMENT_LINE[el] || '') + '</p>';
+        html += Synth.bridge(r2, res.code).map(function(s){ return '<p style="margin:0 0 10px">' + s + '</p>'; }).join('');
+        html += '<button class="primary" id="bridgeSynth" style="margin-top:6px">종합 해석 보기</button>';
       }
-      html += '<button class="primary" id="bridgeBtn" style="margin-top:14px">내 사주에서 겹쳐 보기</button>';
+      html += '<button class="ghost" id="bridgeBtn">내 사주에서 겹쳐 보기</button>';
     } else {
       html += '<p style="margin:0 0 14px">생년월일을 넣으면 같은 유형이도 결이 어떻게 다른지 볼 수 있어요. 30초면 돼요.</p>' +
         '<button class="primary" id="bridgeBtn">사주 넣고 겹쳐 보기</button>';
@@ -834,6 +950,8 @@
     if(mine) mine.addEventListener('click', startQuiz);
     var bridge = document.getElementById('bridgeBtn');
     if(bridge) bridge.addEventListener('click', function(){ showTab('saju'); });
+    var bridgeS = document.getElementById('bridgeSynth');
+    if(bridgeS) bridgeS.addEventListener('click', function(){ showTab('synth'); });
     var again = document.getElementById('mbtiAgain');
     if(again) again.addEventListener('click', startQuiz);
     var nextTarot = document.getElementById('nextTarot');
@@ -890,6 +1008,7 @@
       saveMbti(res);
       document.getElementById('mbtiQuiz').hidden = true;
       renderMbtiResult(res);
+      renderSynth();
       window.scrollTo({top:0, behavior:'smooth'});
     } else {
       renderQuestion();
