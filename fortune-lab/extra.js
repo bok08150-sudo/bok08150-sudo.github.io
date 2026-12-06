@@ -37,11 +37,7 @@
     for (var i = 0; i < ZODIAC.length; i++) {
       var z = ZODIAC[i];
       var f = z.from, t = z.to;
-      if (f[0] < t[0]) { // 연말~연초 걸침 (염소자리)
-        if ((month === f[0] && day >= f[1]) || (month === t[0] && day <= t[1])) return z;
-      } else {
-        if ((month === f[0] && day >= f[1]) || (month === t[0] && day <= t[1])) return z;
-      }
+      if ((month === f[0] && day >= f[1]) || (month === t[0] && day <= t[1])) return z;
     }
     return ZODIAC[0];
   }
