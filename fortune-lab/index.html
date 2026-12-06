@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-site-verification" content="M0656DO47pVVfz6BcuafWuPxC2LUYfUN06I16Yh0OrA">
 <title>운명연구소 — 사주 만세력 · 타로 · 성격 유형 · 오늘의 운세</title>
-<meta name="description" content="생년월일로 보는 사주팔자와 오늘의 타로, 16문항 성격 유형까지. 절기로 계산하는 만세력으로 사주를 풀고, 78장 타로 카드로 오늘의 운세를 봅니다.">
-<meta name="keywords" content="사주, 만세력, 사주팔자, 타로, 오늘의 운세, 무료 사주, 타로 카드, 성격 유형, 성격 테스트, 성격 유형 테스트">
+<meta name="description" content="생년월일로 보는 사주팔자와 오늘의 타로, 16문항 성격 유형, 별자리·혈액형까지. 절기로 계산하는 만세력으로 사주를 풀고, 78장 타로 카드로 오늘의 운세를 봅니다.">
+<meta name="keywords" content="사주, 만세력, 사주팔자, 타로, 오늘의 운세, 무료 사주, 타로 카드, 성격 유형, 성격 테스트, 성격 유형 테스트, 별자리, 별자리 운세, 혈액형">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://bok08150-sudo.github.io/fortune-lab/">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="운명연구소">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="운명연구소 — 사주 만세력 · 타로 · 성격 유형 · 오늘의 운세">
-<meta property="og:description" content="생년월일로 보는 사주팔자와 오늘의 타로, 16문항 성격 유형. 절기로 계산하는 만세력과 78장 타로 카드.">
+<meta property="og:description" content="생년월일로 보는 사주팔자와 오늘의 타로, 16문항 성격 유형, 별자리·혈액형. 절기로 계산하는 만세력과 78장 타로 카드.">
 <meta property="og:url" content="https://bok08150-sudo.github.io/fortune-lab/">
 <meta property="og:image" content="https://bok08150-sudo.github.io/fortune-lab/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -24,10 +24,10 @@
 <meta property="og:image:alt" content="운명연구소 — 밤하늘과 초승달">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="운명연구소 — 사주 만세력 · 타로 · 성격 유형 · 오늘의 운세">
-<meta name="twitter:description" content="생년월일로 보는 사주팔자와 오늘의 타로, 16문항 성격 유형. 절기로 계산하는 만세력과 78장 타로 카드.">
+<meta name="twitter:description" content="생년월일로 보는 사주팔자와 오늘의 타로, 16문항 성격 유형, 별자리·혈액형. 절기로 계산하는 만세력과 78장 타로 카드.">
 <meta name="twitter:image" content="https://bok08150-sudo.github.io/fortune-lab/og-image.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"운명연구소","url":"https://bok08150-sudo.github.io/fortune-lab/","description":"생년월일로 보는 사주팔자와 오늘의 타로, 16문항 성격 유형. 절기로 계산하는 만세력과 78장 타로 카드.","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"운명연구소","url":"https://bok08150-sudo.github.io/fortune-lab/","description":"생년월일로 보는 사주팔자와 오늘의 타로, 16문항 성격 유형, 별자리·혈액형. 절기로 계산하는 만세력과 78장 타로 카드.","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
 </script>
 <style>
   :root{
@@ -103,7 +103,7 @@
 
   label.field{display:block; margin:0 0 14px}
   label.field > span{display:block; margin:0 0 7px; font-size:13px; color:var(--muted); letter-spacing:.02em}
-  input[type=text], input[type=date], input[type=time]{
+  input[type=text], input[type=date], input[type=time], select{
     width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--line);
     background:var(--panel2); color:var(--ink); font-family:inherit; font-size:16px; appearance:none;
   }
@@ -272,6 +272,15 @@
           </label>
         </div>
         <label class="chk"><input type="checkbox" id="fUnknown"> 태어난 시각을 몰라요</label>
+        <label class="field"><span>혈액형 (선택 · 재미로만 봅니다)</span>
+          <select id="fBlood">
+            <option value="">모름</option>
+            <option value="A">A형</option>
+            <option value="B">B형</option>
+            <option value="O">O형</option>
+            <option value="AB">AB형</option>
+          </select>
+        </label>
         <button type="submit" class="primary">사주 보기</button>
         <p class="note">양력 기준이에요. 절기로 달을 나누고, 시각을 모르면 세 기둥으로 봅니다.</p>
       </form>
@@ -354,6 +363,7 @@
 <script src="saju.js"></script>
 <script src="tarot.js"></script>
 <script src="mbti.js"></script>
+<script src="extra.js"></script>
 <script>
 (function(){
   'use strict';
@@ -403,7 +413,8 @@
       name: $('#fName').value.trim(),
       y: parseInt(parts[0],10), m: parseInt(parts[1],10), d: parseInt(parts[2],10),
       hour: parseInt(tp[0],10), minute: parseInt(tp[1],10),
-      unknownTime: unknown
+      unknownTime: unknown,
+      blood: $('#fBlood') ? $('#fBlood').value : ''
     };
   }
 
@@ -413,6 +424,7 @@
     $('#fDate').value = b.y + '-' + pad(b.m) + '-' + pad(b.d);
     $('#fTime').value = pad(b.hour||12) + ':' + pad(b.minute||0);
     $('#fUnknown').checked = !!b.unknownTime;
+    if($('#fBlood')) $('#fBlood').value = b.blood || '';
   }
 
   function pillarHTML(p, isDay){
@@ -436,6 +448,9 @@
     catch(e){ box.innerHTML = '<div class="panel"><p class="note">계산이 안 됐어요. 날짜를 다시 확인해 주세요.</p></div>'; return; }
 
     var t = Saju.today(new Date(), r);
+    var todayNow = new Date();
+    var dateKey = todayNow.getFullYear() + '-' + (todayNow.getMonth()+1) + '-' + todayNow.getDate();
+    var z = Extra.zodiacOf(b.m, b.d);
     var name = (b.name ? b.name + '님의 ' : '') + '사주팔자';
     var grid = r.pillars.length === 4 ? 'p4' : 'p3';
     var html = '';
@@ -453,6 +468,20 @@
       '<p>' + r.dayMasterInfo.body + '</p>' +
       '<div class="keys">' + r.dayMasterInfo.keys.map(function(k){ return '<span>' + k + '</span>'; }).join('') + '</div>' +
       '</div>';
+
+    html += '<div class="panel"><p class="eyebrow">별자리</p>' +
+      '<h2>' + z.sym + ' ' + z.name + '</h2>' +
+      '<p class="sub">' + z.line + '</p>' +
+      '<div class="keys">' + z.keys.map(function(k){ return '<span>' + k + '</span>'; }).join('') + '</div>' +
+      '<p class="note">오늘 한 줄 — ' + Extra.dailyLine(z.key, dateKey) + '</p></div>';
+
+    if(b.blood && Extra.BLOOD[b.blood]){
+      var bl = Extra.BLOOD[b.blood];
+      html += '<div class="panel"><p class="eyebrow">혈액형 · 재미로만</p>' +
+        '<h2>' + bl.title + '</h2>' +
+        '<p class="sub">' + bl.line + '</p>' +
+        '<p>' + bl.body + '</p></div>';
+    }
 
     var maxC = 1;
     Saju.ELS.forEach(function(el){ if(r.counts[el] > maxC) maxC = r.counts[el]; });
@@ -628,6 +657,7 @@
 
     var seed = dateLabel + '|' + b.y + b.m + b.d + '|' + (b.hour || 0);
     var d = Tarot.dailyCard(seed);
+    var zt = Extra.zodiacOf(b.m, b.d);
     noCardYet.hidden = false;
     noCardYet.innerHTML = '<p class="eyebrow">오늘의 카드</p>' +
       '<div class="mini-card">' +
@@ -638,7 +668,8 @@
         '<div><h2 style="font-size:19px">' + d.card.name + (d.reversed ? ' · 역방향' : '') + '</h2>' +
         '<p class="sub" style="margin:6px 0 0">' + (d.reversed ? d.card.rev : d.card.up) + '</p></div>' +
       '</div>' +
-      '<p class="note">오늘 날짜와 생년월일로 한 장만 정해집니다. 내일은 다른 카드가 나와요.</p>';
+      '<p class="note">오늘 날짜와 생년월일로 한 장만 정해집니다. 내일은 다른 카드가 나와요.</p>' +
+      '<p class="note">' + zt.sym + ' ' + zt.name + ' — ' + Extra.dailyLine(zt.key, dateLabel) + '</p>';
   }
 
   /* ---------- 성격 유형 ---------- */
