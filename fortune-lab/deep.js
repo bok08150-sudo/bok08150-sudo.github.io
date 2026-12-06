@@ -351,6 +351,17 @@
     pent: '결제와 약속은 오늘 미루고, 새는 돈부터 막으세요.'
   };
 
+  // 받침에 따라 조사를 골라 붙인다 (숫자로 끝나는 카드 이름도 처리)
+  function josa(word, withB, withoutB) {
+    var s = String(word).replace(/」$/, '');
+    var ch = s.charCodeAt(s.length - 1);
+    var b;
+    if (ch >= 0xAC00 && ch <= 0xD7A3) b = ((ch - 0xAC00) % 28) > 0;
+    else if (ch >= 48 && ch <= 57) b = '013678'.indexOf(String.fromCharCode(ch)) >= 0;
+    else b = false;
+    return b ? withB : withoutB;
+  }
+
   // 카드 한 장을 점집에서 말하듯 풀어 주는 문장
   function cardPlain(card, rev) {
     if (card.major) {
@@ -392,12 +403,18 @@
     // 2) 지금 뽑힌 카드
     var cardLine = '오늘 나온 카드는 「' + focusCard.name + '」, ' + dirWord + ' 나왔어요. ' + cardPlain(focusCard, focusRev);
 
-    // 3) 세 장이면 흐름
+    // 3) 세 장이면 각 자리의 뜻을 함께 풀어 준다 — 카드 이름만 나열하지 않는다
     var spreadTail = '';
     if (cards.length === 3) {
-      spreadTail = (spread === 'love'
-        ? ' 「' + cards[0].name + '」에서 시작해 「' + cards[1].name + '」를 거쳐 「' + cards[2].name + '」로 흘러가는 흐름이에요.'
-        : ' 「' + cards[0].name + '」에서 넘어온 흐름이 「' + cards[1].name + '」에서 한 번 멈추고, 다음은 「' + cards[2].name + '」 자리로 갑니다.');
+      var pos = spread === 'love'
+        ? ['내 마음 자리', '상대 마음 자리', '앞으로 자리']
+        : ['처음 자리', '지금 자리', '다음 자리'];
+      var bits = cards.map(function (c, i) {
+        var rev = !!revs[i];
+        var tag = rev ? c.rev : c.up;
+        return pos[i] + ' 「' + c.name + '」' + josa(c.name, '은', '는') + (rev ? ' 거꾸로 ' : ' ') + '“' + tag + '”';
+      });
+      spreadTail = ' 세 장을 자리별로 끊어 보면 — ' + bits.join(', ') + '.';
     }
 
     // 4) 성격 유형은 용어 없이 행동 한 줄로
