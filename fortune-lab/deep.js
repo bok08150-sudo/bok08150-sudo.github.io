@@ -27,8 +27,10 @@
 
   /* ---------- 조사 ---------- */
   function hasJong(s) {
-    var c = String(s).replace(/[^가-힣]/g, '').slice(-1);
-    if (!c) return false;
+    var t = String(s).replace(/[^가-힣0-9]/g, '');
+    if (!t) return false;
+    var c = t.slice(-1);
+    if (c >= '0' && c <= '9') return '013678'.indexOf(c) >= 0; // 숫자 끝음: 영·일·삼·육·칠·팔만 받침
     return (c.charCodeAt(0) - 0xAC00) % 28 !== 0;
   }
   function eul(w) { return w + (hasJong(w) ? '을' : '를'); }
