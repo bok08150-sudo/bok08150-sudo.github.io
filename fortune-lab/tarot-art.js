@@ -325,10 +325,9 @@
       '<text x="90" y="31" text-anchor="middle" font-family="Hahmlet,serif" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#f0d9a8">' + topLabel + '</text>' +
       // 중앙 일러스트 (역방향 시 180도 회전)
       '<g transform="translate(90,136)' + rotAttr + '">' + art + '</g>' +
-      // 하단 카드명 배너
+      // 하단 장식 배너 — 이름은 화면 텍스트에서 한 번만 쓰고, 카드 안에는 숫자만 둔다
       '<rect x="20" y="232" width="140" height="36" rx="6" fill="#22193d" stroke="#c79a3b" stroke-width="1"/>' +
-      '<text x="90" y="' + (reversed ? '248' : '255') + '" text-anchor="middle" font-family="Hahmlet,serif" font-size="13.5" font-weight="600" fill="#fdf8ec">' + card.name + '</text>' +
-      (reversed ? '<text x="90" y="262" text-anchor="middle" font-family="Pretendard,sans-serif" font-size="8.5" font-weight="600" letter-spacing="1" fill="#e9a97f">거꾸로</text>' : '') +
+      '<text x="90" y="255" text-anchor="middle" font-family="Hahmlet,serif" font-size="13" font-weight="600" letter-spacing="2" fill="#f0d9a8">' + (reversed ? '· ' : '') + card.mark + (reversed ? ' ·' : '') + '</text>' +
       '<line x1="20" y1="227" x2="160" y2="227" stroke="' + accent + '" stroke-width=".8" opacity=".4"/>' +
     '</svg>';
   }

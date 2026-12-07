@@ -98,8 +98,12 @@
   @media (prefers-color-scheme: light){ .panel{box-shadow:0 6px 18px rgba(90,70,30,.08)} }
   .eyebrow{margin:0 0 12px; font-size:11.5px; letter-spacing:.22em; color:var(--gold); text-transform:uppercase; font-weight:700}
   h2{font-family:'Hahmlet',serif; font-size:22px; margin:0 0 4px; font-weight:600}
+  h2.oneline{font-size:20px; line-height:1.48; margin:0 0 6px; letter-spacing:0}
   .sub{margin:0 0 12px; color:var(--muted); font-size:14px}
   .note{margin:14px 0 0; font-size:13.5px; color:var(--muted); line-height:1.66}
+  .para{margin:0 0 13px; font-size:15.5px; line-height:1.8; letter-spacing:-0.005em}
+  .para:last-child{margin-bottom:0}
+  .sym{font-variant-emoji:text; font-family:'Hahmlet',serif}
 
   label.field{display:block; margin:0 0 14px}
   label.field > span{display:block; margin:0 0 7px; font-size:13px; color:var(--muted); letter-spacing:.02em}
@@ -127,18 +131,22 @@
   .pillar.day{border-color:var(--gold); background:rgba(217,184,113,.13); background:color-mix(in srgb, var(--gold) 12%, var(--panel2))}
   .p-label{display:block; font-size:11px; letter-spacing:.18em; color:var(--muted)}
   .p-ss{display:block; margin:6px 0 8px; font-size:11.5px; color:var(--gold)}
-  .p-char{display:block; font-family:'Hahmlet',serif; font-size:30px; line-height:1.1}
-  .p-k{display:block; font-size:11.5px; color:var(--muted); margin-top:2px}
+  .p-char{display:block; font-family:'Hahmlet',serif; font-size:27px; line-height:1.1}
+  .p-k{display:block; font-size:11px; color:var(--muted); margin-top:2px}
   .p-gap{height:10px}
 
   .keys{display:flex; flex-wrap:wrap; gap:7px; margin-top:14px}
   .keys span{padding:5px 11px; border:1px solid var(--line); border-radius:999px; font-size:12.5px; color:var(--gold)}
 
-  .els{display:grid; gap:9px}
-  .el{display:grid; grid-template-columns:26px 1fr 26px; align-items:center; gap:10px; font-size:14px}
-  .el .bar{height:9px; border-radius:999px; background:var(--panel2); overflow:hidden}
+  .els{display:grid; gap:8px; margin:10px 0 2px}
+  .el{display:grid; grid-template-columns:66px 1fr 62px; align-items:center; gap:9px; font-size:13px}
+  .el .elname{color:var(--ink); font-size:12.5px; white-space:nowrap}
+  .el .bar{height:8px; border-radius:999px; background:var(--panel2); overflow:hidden}
   .el .bar i{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, var(--gold), var(--gold-2))}
-  .el .num{text-align:right; color:var(--muted); font-size:13px}
+  .el .num{text-align:right; color:var(--muted); font-size:11.5px; white-space:nowrap}
+
+  .ladder{list-style:none; margin:12px 0 0; padding:0; display:grid; gap:11px; font-size:13.5px; line-height:1.7; color:var(--ink)}
+  .ladder li{padding-left:10px; border-left:2px solid var(--line)}
 
   /* 타로 */
   .chips{display:flex; gap:7px; margin:0 0 16px; overflow-x:auto; padding-bottom:2px; min-width:0}
@@ -163,10 +171,10 @@
   @keyframes glow{0%,100%{box-shadow:0 0 0 rgba(217,184,113,0)} 50%{box-shadow:0 0 18px rgba(217,184,113,.45)}}
 
   .lines{list-style:none; margin:0; padding:0; display:grid; gap:12px}
-  .lines li{padding:12px 14px; border-radius:12px; background:var(--panel2); font-size:14.5px; line-height:1.6}
-  .lines li b{display:block; font-size:11.5px; letter-spacing:.16em; color:var(--gold); margin-bottom:4px; font-weight:700}
+  .lines li{padding:12px 14px; border-radius:12px; background:var(--panel2); font-size:14.5px; line-height:1.7}
+  .lines li b{display:block; font-size:11.5px; letter-spacing:.14em; color:var(--gold); margin-bottom:5px; font-weight:700}
   .closing{margin:16px 0 0; padding:14px; border-left:2px solid var(--gold); font-family:'Hahmlet',serif;
-    font-size:15.5px; line-height:1.65}
+    font-size:15.5px; line-height:1.7}
 
   /* 오늘 */
   .iljin{font-family:'Hahmlet',serif; font-size:46px; line-height:1.1; letter-spacing:.06em; margin:2px 0 6px}
@@ -177,6 +185,17 @@
   .mini-card{display:flex; gap:14px; align-items:center}
   .mini-card .tface{position:static; width:78px; height:126px; flex:0 0 78px; border-radius:10px}
   .mini-card .tfront{transform:none}
+  .chipname{margin:0; font-size:13px; letter-spacing:.06em; color:var(--gold); font-weight:700}
+  .chipnote{margin:6px 0 0; font-size:12.5px; color:var(--muted); line-height:1.55}
+  .cardchip{margin:2px 0 16px; padding:12px; border-radius:14px; background:var(--panel2)}
+
+  .sample{margin-top:6px; padding:14px; border:1px dashed var(--line); border-radius:14px; background:var(--panel2)}
+  .sample-tag{display:inline-block; margin-bottom:8px; padding:3px 9px; border-radius:999px; border:1px solid var(--line);
+    font-size:11px; letter-spacing:.08em; color:var(--gold)}
+  .sample .para{font-size:14.5px; margin:0}
+  .tabs-intro{list-style:none; margin:0; padding:0; display:grid; gap:11px}
+  .tabs-intro li{font-size:14px; line-height:1.65; color:var(--muted)}
+  .tabs-intro li b{display:block; color:var(--gold); font-size:12.5px; letter-spacing:.12em; margin-bottom:3px}
 
   /* 성격 유형 */
   .qbar{height:4px; border-radius:999px; background:var(--panel2); overflow:hidden; margin-bottom:18px}
@@ -221,15 +240,18 @@
   .subtabs button{flex:1; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--panel);
     color:var(--muted); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer}
   .subtabs button.on{border-color:var(--gold); color:var(--gold); background:rgba(217,184,113,.12)}
-  .story-lead{font-family:'Hahmlet',serif; font-size:17px; line-height:1.72; margin:8px 0 0; color:var(--ink)}
   .do-dont{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
-  .do-dont > div{padding:13px 14px; border-radius:12px; background:var(--panel2); font-size:13.5px; line-height:1.55}
+  .do-dont > div{padding:13px 14px; border-radius:12px; background:var(--panel2); font-size:13.5px; line-height:1.65}
   .do-dont b{display:block; font-size:11.5px; letter-spacing:.14em; margin-bottom:5px; font-weight:700}
   .do-dont .do b{color:var(--good)}
   .do-dont .dont b{color:var(--warn)}
+  .do-dont ol{margin:0; padding-left:16px}
+  .do-dont ul{margin:0; padding-left:16px}
   details.why{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
   details.why summary{cursor:pointer; font-size:13.5px; color:var(--gold); font-weight:600; list-style:none}
   details.why summary::-webkit-details-marker{display:none}
+  details.why summary::after{content:" ＋"; font-size:12px}
+  details.why[open] summary::after{content:" －"}
   .card-chips{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0}
   .card-chips span{padding:4px 10px; border-radius:999px; border:1px solid var(--line); font-size:12px; color:var(--muted)}
   .card-chips span.cur{border-color:var(--gold); color:var(--gold)}
@@ -300,7 +322,7 @@
       </div>
       <div id="sub-mbti" hidden>
         <div class="panel" id="mbtiIntro">
-          <p class="eyebrow">MBTI 성격 유형</p>
+          <p class="eyebrow">성격 유형</p>
           <h2>16문항, 1분 반</h2>
           <p class="sub" style="margin-bottom:16px">정해진 답은 없어요. 요즘 내가 어느 쪽에 가까운지만 고르면 됩니다.</p>
           <button class="primary" id="mbtiStart">시작하기</button>
@@ -361,6 +383,7 @@
   'use strict';
   var $ = function(s){ return document.querySelector(s); };
   var state = { birth:null, spread:'flow', drawn:[], flipped:[], reversed:[] };
+  var EL_HAN = { '목':'木', '화':'火', '토':'土', '금':'金', '수':'水' };
 
   /* ---------- 저장 ---------- */
   function loadBirth(){
@@ -372,6 +395,11 @@
   }
   function saveBirth(b){
     try{ localStorage.setItem('birth', JSON.stringify(b)); }catch(e){}
+  }
+  function birthSeed(){
+    var b = state.birth;
+    if(!b) return 'guest';
+    return b.y + '-' + b.m + '-' + b.d + '-' + (b.hour || 0);
   }
 
   /* ---------- 탭 ---------- */
@@ -447,6 +475,16 @@
       '</div>';
   }
 
+  function barsHTML(rows){
+    var maxC = 1;
+    rows.forEach(function(x){ if(x.count > maxC) maxC = x.count; });
+    return '<div class="els">' + rows.map(function(x){
+      return '<div class="el"><span class="elname">' + x.name + '</span>' +
+        '<span class="bar"><i style="width:' + Math.max(4, Math.round(x.count / maxC * 100)) + '%"></i></span>' +
+        '<span class="num">' + x.step + '</span></div>';
+    }).join('') + '</div>';
+  }
+
   function renderSaju(){
     var b = state.birth;
     var box = $('#sajuResult');
@@ -455,86 +493,79 @@
     try{ r = Saju.calculate(b); }
     catch(e){ box.innerHTML = '<div class="panel"><p class="note">계산이 안 됐어요. 날짜를 다시 확인해 주세요.</p></div>'; return; }
 
-    var t = Saju.today(new Date(), r);
-    var todayNow = new Date();
-    var dateKey = todayNow.getFullYear() + '-' + (todayNow.getMonth()+1) + '-' + todayNow.getDate();
+    var now = new Date();
+    var t = Saju.today(now, r);
+    var mb = loadMbti();
+    var d = Deep.destiny(r, mb ? mb.code : null, now, (b.name || '').trim());
+    var det = d.details;
     var z = Extra.zodiacOf(b.m, b.d);
-    var name = (b.name ? b.name + '님의 ' : '') + '사주팔자';
-    var grid = r.pillars.length === 4 ? 'p4' : 'p3';
+    var dateKey = now.getFullYear() + '-' + (now.getMonth()+1) + '-' + now.getDate();
+
+    var pillarsLine = r.pillars.map(function(p){
+      return p.label + ' ' + p.stem.h + p.branch.h;
+    }).join(' · ');
+
+    var ohengRows = Saju.ELS.map(function(el){
+      return { name: el + ' ' + EL_HAN[el], count: r.counts[el], step: Deep.stepOf(r.counts[el]) };
+    });
+    var ohengNote = [];
+    r.low.forEach(function(el){ ohengNote.push(Saju.EL_LACK[el]); });
+    r.high.forEach(function(el){ ohengNote.push(Saju.EL_MANY[el]); });
+    if(!ohengNote.length) ohengNote.push('다섯 기운이 고르게 섞여 있어요. 하나를 억지로 채우기보다 리듬을 지키는 게 낫습니다.');
+
+    var sipRows = det.groupOrder.map(function(g){
+      return { name: g + ' ' + { '비겁':'比劫','식상':'食傷','재성':'財星','관성':'官星','인성':'印星' }[g], count: det.groups[g], step: Deep.stepOf(det.groups[g]) };
+    });
+
     var html = '';
 
-    html += '<div class="panel"><p class="eyebrow">' + name + '</p>' +
-      '<div class="pillars ' + grid + '">' +
-      r.pillars.map(function(p){ return pillarHTML(p, p.label === '일'); }).join('') +
-      '</div>' +
-      '<p class="note">' + (b.unknownTime ? '시각을 몰라 세 기둥으로 봤어요. 태어난 시간을 알면 시주까지 채워집니다.' : '표준시 기준 계산이에요.') +
-      (r.monthTerm ? ' 이번 달은 ' + r.monthTerm + ' 뒤로 잡혔어요.' : '') + '</p></div>';
-
-    html += '<div class="panel"><p class="eyebrow">일간 · 나</p>' +
-      '<h2>' + r.dayMasterInfo.title + '</h2>' +
-      '<p class="sub">' + r.dayMasterInfo.sub + '</p>' +
-      '<p>' + r.dayMasterInfo.body + '</p>' +
-      (function(){ var dp = Deep.sajuAnalysis(r, todayNow); return '<p class="note" style="margin-top:10px; color:var(--ink)">' + dp.iljuBody + '</p>'; })() +
-      '<div class="keys">' + r.dayMasterInfo.keys.map(function(k){ return '<span>' + k + '</span>'; }).join('') + '</div>' +
-      (function(){ var m = loadMbti(); if(!m) return ''; var line = Synth.dayMasterLine(r, m.code); return line ? '<p class="note">' + line + '</p>' : ''; })() +
-      '</div>';
-
-    html += '<div class="panel"><p class="eyebrow">별자리</p>' +
-      '<h2>' + z.sym + ' ' + z.name + '</h2>' +
-      '<p class="sub">' + z.line + '</p>' +
-      '<div class="keys">' + z.keys.map(function(k){ return '<span>' + k + '</span>'; }).join('') + '</div>' +
-      '<p class="note">오늘 한 줄 — ' + Extra.dailyLine(z.key, dateKey) + '</p></div>';
-
-    if(b.blood && Extra.BLOOD[b.blood]){
-      var bl = Extra.BLOOD[b.blood];
-      html += '<div class="panel"><p class="eyebrow">혈액형 · 재미로만</p>' +
-        '<h2>' + bl.title + '</h2>' +
-        '<p class="sub">' + bl.line + '</p>' +
-        '<p>' + bl.body + '</p></div>';
-    }
-
-    var maxC = 1;
-    Saju.ELS.forEach(function(el){ if(r.counts[el] > maxC) maxC = r.counts[el]; });
-    html += '<div class="panel"><p class="eyebrow">오행의 결</p><div class="els">' +
-      Saju.ELS.map(function(el){
-        var c = r.counts[el];
-        return '<div class="el"><span>' + el + '</span>' +
-          '<span class="bar"><i style="width:' + Math.round(c / maxC * 100) + '%"></i></span>' +
-          '<span class="num">' + c + '</span></div>';
-      }).join('') + '</div>';
-
-    var notes = [];
-    r.low.forEach(function(el){ notes.push(Saju.EL_LACK[el]); });
-    r.high.forEach(function(el){ notes.push(Saju.EL_MANY[el]); });
-    if(!notes.length) notes.push('다섯 기운이 고르게 섞여 있어요. 어느 하나 크게 기울지 않아서, 컨디션이 흔들릴 때 원인을 찾기 쉬운 편입니다.');
-    html += '<p class="note">' + notes.join(' ') + '</p></div>';
-
-    var dp = Deep.sajuAnalysis(r, todayNow);
-    var maxG = 1;
-    dp.groupOrder.forEach(function(g){ if(dp.groups[g] > maxG) maxG = dp.groups[g]; });
-    html += '<div class="panel"><p class="eyebrow">십성 균형 · 5대 기운</p><div class="els">' +
-      dp.groupOrder.map(function(g){
-        var c = dp.groups[g];
-        return '<div class="el"><span>' + g + '</span>' +
-          '<span class="bar"><i style="width:' + Math.round(c / maxG * 100) + '%"></i></span>' +
-          '<span class="num">' + c + '</span></div>';
-      }).join('') + '</div>' +
-      '<p class="note">' + dp.sipBody + '</p></div>';
-
-    html += '<div class="panel"><p class="eyebrow">오늘과 견주면</p>' +
-      '<h2>' + t.hanja + ' · ' + t.relation + '</h2>' +
-      '<p class="sub">' + t.dateLabel + ' · ' + t.stem.k + t.stem.el + ' ' + t.branch.k + t.branch.el + ' · ' + t.relationMean + '</p>' +
-      '<p class="tone">' + t.text + '</p>' +
-      (t.chung ? '<span class="flag">내 일지와 부딪히는 날 — 급한 결정은 하루 미루세요</span>' : '') +
+    html += '<div class="panel">' +
+      '<p class="eyebrow">' + (b.name ? b.name + ' 님의 운명' : '나의 운명') + '</p>' +
+      '<h2 class="oneline">' + d.line + '</h2>' +
+      '<p class="sub">' + d.sub + '</p>' +
+      d.paras.map(function(p){ return '<p class="para">' + p + '</p>'; }).join('') +
       '</div>';
 
     html += '<div class="panel"><p class="eyebrow">올해 흐름</p>' +
-      '<h2>' + dp.yearTitle + '</h2>' +
-      '<p style="margin:8px 0 0">' + dp.yearBody + '</p></div>';
+      '<h2>' + d.yearTitle + '</h2>' +
+      '<p class="para" style="margin-top:10px">' + d.yearBody + '</p>' +
+      '<p class="note">' + d.yearNote + '</p></div>';
 
     html += '<div class="panel"><p class="eyebrow">다음 한 걸음</p>' +
-      '<p class="sub" style="margin-bottom:14px">이 기질, 평소 끄집어 쓰는 모습으로도 한번 확인해 보면 재밌습니다.</p>' +
-      '<button class="primary" id="toMbtiFromSaju">MBTI 보기</button></div>';
+      '<p class="sub" style="margin-bottom:14px">이 기질, 평소 꺼내 쓰는 모습으로도 한번 확인해 보면 재밌어요.</p>' +
+      '<button class="primary" id="toMbtiFromSaju">성격 유형으로 겹쳐 보기</button></div>';
+
+    html += '<div class="panel"><p class="eyebrow">곁다리로 보는 것</p>' +
+      '<h2 class="sym">' + z.sym + ' ' + z.name + '</h2>' +
+      '<p class="sub">' + z.line + '</p>' +
+      '<p class="note">오늘 한 줄 — ' + Extra.dailyLine(z.key, dateKey) + '</p>';
+    if(b.blood && Extra.BLOOD[b.blood]){
+      var bl = Extra.BLOOD[b.blood];
+      html += '<p class="note" style="margin-top:16px"><b style="color:var(--gold)">' + bl.title + '</b> — ' + bl.line + ' ' + bl.body + '</p>';
+    }
+    html += '</div>';
+
+    html += '<div class="panel"><details class="why" style="margin-top:0; border-top:0; padding-top:0"><summary>왜 이런 풀이가 나왔을까요?</summary>' +
+        '<p class="eyebrow" style="margin-top:16px">사주 원국</p>' +
+        '<div class="pillars ' + (r.pillars.length === 4 ? 'p4' : 'p3') + '">' +
+          r.pillars.map(function(p){ return pillarHTML(p, p.label === '일'); }).join('') +
+        '</div>' +
+        '<p class="note">' + (b.unknownTime
+          ? '시각을 몰라 세 기둥으로 봤어요. 태어난 시간을 알면 시주까지 채워집니다.'
+          : '표준시 기준으로 계산했어요.') +
+          (r.monthTerm ? ' 태어난 달은 절기상 ' + r.monthTerm + ' 이후로 잡혔어요.' : '') + '</p>' +
+        '<ul class="ladder">' +
+          '<li><b>기둥</b> — ' + pillarsLine + '</li>' +
+          '<li><b>일주</b> — ' + det.iljuDetail + ' ' + det.seat + '</li>' +
+          '<li><b>오행</b> — ' + Saju.ELS.map(function(el){ return el + ' ' + r.counts[el]; }).join(' · ') +
+            barsHTML(ohengRows) + '<span style="display:block; margin-top:8px">' + ohengNote.join('<br>') + '</span></li>' +
+          '<li><b>십성</b> — ' + det.sipDetail + barsHTML(sipRows) +
+            '<span style="display:block; margin-top:8px">' + det.sipNote + '</span></li>' +
+          '<li><b>올해</b> — ' + det.yearDetail + (det.sameSs ? ' (두 겹)' : '') + '</li>' +
+          '<li><b>오늘</b> — ' + t.hanja + ' · 내게는 ' + t.relation + ' — ' + t.relationMean + '</li>' +
+          '<li><b>계산 기준</b> — 절기(태양황경)로 달을 나누고 표준시를 써요. 지지는 본기 오행의 음양으로 계산해요.</li>' +
+        '</ul>' +
+    '</details></div>';
 
     box.innerHTML = html;
     var toM = document.getElementById('toMbtiFromSaju');
@@ -548,8 +579,7 @@
     state.birth = b;
     saveBirth(b);
     renderSaju();
-    renderToday();
-    renderSynth();
+    renderTodayStory();
     var res = $('#sajuResult');
     if(res && res.scrollIntoView) res.scrollIntoView({behavior:'smooth', block:'start'});
   });
@@ -640,18 +670,19 @@
   function showReading(){
     var rr = null;
     if(state.birth){ try{ rr = Saju.calculate(state.birth); }catch(e){} }
-    var tr = Deep.tarotReading(state.drawn, state.reversed, state.spread, rr);
+    var tr = Deep.tarotReading(state.drawn, state.reversed, state.spread, rr, birthSeed());
     var lines = tr.items.map(function(it){
-      return '<li><b>' + it.pos + ' · ' + it.card.name + ' (' + it.dir + ')</b>' +
-        it.detail +
-        (it.sajuNote ? '<div style="margin-top:6px; font-size:13px; color:var(--gold)">내 사주로 읽으면 — ' + it.sajuNote + '</div>' : '') +
-        '</li>';
+      return '<li><b>' + it.pos + ' 자리 · ' + it.card.name + ' · ' + it.dir + '</b>' + it.detail + '</li>';
+    }).join('');
+    var seals = tr.items.filter(function(it){ return it.seal; }).map(function(it){
+      return '<li><b>' + it.pos + ' · ' + it.card.name + '</b>' + it.seal + '</li>';
     }).join('');
     var box = $('#reading');
-    box.innerHTML = '<p class="eyebrow">심층 리딩</p><ul class="lines">' + lines + '</ul>' +
+    box.innerHTML = '<p class="eyebrow">카드별 리딩</p><ul class="lines">' + lines + '</ul>' +
       '<p class="closing">' + tr.summary + '</p>' +
-      '<button class="primary" id="readingSynth" style="margin-top:16px">오늘 통합 리딩에서 보기</button>' +
-      '<button class="ghost" id="readingBridge">내 사주 · MBTI 보기</button>' +
+      (seals ? '<details class="why"><summary>사주와 맞물린 속내</summary><ul class="lines" style="margin-top:10px">' + seals + '</ul></details>' : '') +
+      '<button class="primary" id="readingSynth" style="margin-top:16px">오늘 화면에서 보기</button>' +
+      '<button class="ghost" id="readingBridge">내 사주 · 성격 유형 보기</button>' +
       '<button class="ghost" id="againBtn">다시 뽑기</button>';
     box.hidden = false;
     var rBridge = document.getElementById('readingBridge');
@@ -676,7 +707,7 @@
     });
   });
 
-  /* ---------- 오늘 통합 스토리 ---------- */
+  /* ---------- 오늘 ---------- */
   function dateLabelOf(d){
     return d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + ['일','월','화','수','목','금','토'][d.getDay()] + '요일';
   }
@@ -689,13 +720,26 @@
     var b = state.birth;
 
     if(!b){
-      box.innerHTML = '<div class="panel"><p class="eyebrow">' + dateLabel + '</p>' +
-        '<h2>셋을 겹치면 오늘이 보입니다</h2>' +
-        '<p class="sub">생년월일만 넣으면 내 사주·MBTI·뽑은 타로 카드가 한 화면에서 하나로 이어집니다.</p>' +
-        '<button class="primary" id="todayGoSaju">생년월일 넣고 시작하기</button></div>' +
-        '<div class="panel"><p class="eyebrow">타로만 먼저 보려면</p>' +
-        '<p class="sub" style="margin-bottom:14px">타로 탭에서 카드를 뽑으면 바로 리딩해 드려요.</p>' +
-        '<button class="ghost" id="todayGoTarot" style="margin-top:0">타로 뽑으러 가기</button></div>';
+      box.innerHTML =
+        '<div class="panel"><p class="eyebrow">' + dateLabel + '</p>' +
+          '<h2>이런 풀이를 받아요</h2>' +
+          '<p class="sub">생년월일만 넣으면 오늘 하루를 점집에서 말하듯 풀어 드려요.</p>' +
+          '<div class="sample"><span class="sample-tag">예시 · 지우 님의 오늘</span>' +
+            '<p class="para">지우 님은 애매하게 걸쳐 둔 일이 있으면 하루 종일 머리 한구석이 켜져 있는 사람이에요. 오늘은 미뤄 둔 답장 하나를 정리하면 그 빈자리로 새 일이 들어와요.</p>' +
+          '</div>' +
+          '<p class="note">위 문장은 예시예요. 내 생년월일을 넣으면 같은 방식으로 풀어 드려요.</p>' +
+        '</div>' +
+        '<div class="panel"><p class="eyebrow">세 화면</p>' +
+          '<ul class="tabs-intro">' +
+            '<li><b>오늘</b>오늘 하루 어떻게 움직일지, 여섯 문단으로 알려 드려요.</li>' +
+            '<li><b>나의 운명</b>타고난 성향과 사람·일·돈·몸을 다섯 문단으로 봐요.</li>' +
+            '<li><b>타로</b>카드를 뽑아 지금 내 상황을 한 장이나 세 장으로 읽어요.</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="panel">' +
+          '<button class="primary" id="todayGoSaju">생년월일 넣고 시작하기</button>' +
+          '<button class="ghost" id="todayGoTarot" style="margin-top:10px">타로 뽑으러 가기</button>' +
+        '</div>';
       var gs = document.getElementById('todayGoSaju');
       if(gs) gs.addEventListener('click', function(){ showTab('saju'); });
       var gt = document.getElementById('todayGoTarot');
@@ -709,7 +753,6 @@
 
     var m = loadMbti();
     var code = m ? m.code : null;
-    var p = Synth.persona(r, code);
     var z = Extra.zodiacOf(b.m, b.d);
 
     var hasCustomDraw = state.drawn.length > 0 && state.flipped.some(Boolean);
@@ -724,51 +767,41 @@
       activeCards = [dc.card]; activeRevs = [dc.reversed];
     }
 
-    var cs = Deep.composeStory(r, t, activeCards, activeRevs, state.spread, code, now, (b.name || '').trim());
-    var focusIdx = Math.min(activeCards.length - 1, activeCards.length === 3 ? 1 : 0);
-    var focusCard = activeCards[focusIdx], focusRev = activeRevs[focusIdx];
+    var st = Deep.todayStory(r, t, activeCards, activeRevs, state.spread, code, now, (b.name || '').trim(), birthSeed());
     var life = Deep.synthLife(r, code);
-    var week = Synth.weekAdvice(r, code);
 
     var html = '';
     html += '<div class="panel">' +
       '<p class="eyebrow">' + dateLabel + ' · 오늘의 흐름</p>' +
-      '<h2>' + cs.headline + '</h2>' +
-      '<p class="sub">' + r.dayMasterInfo.sub + (p.type ? ' · ' + p.type.nick + '(' + code + ')' : '') + '</p>' +
-      '<p class="story-lead">' + cs.story + '</p>' +
-      '<p class="sub" style="margin-top:12px"><b>오늘 하루는 —</b> ' + cs.dayLine + '</p>' +
-      (t.chung ? '<span class="flag">오늘은 부딪히는 날이에요 — 큰 결정은 하루 미루세요</span>' : '') +
-      '<div class="do-dont">' +
-        '<div class="do"><b>오늘 할 일</b>' + cs.doOne + '</div>' +
-        '<div class="dont"><b>오늘 피할 것</b>' + cs.dontOne + '</div>' +
+      '<h2 class="oneline">' + st.headline + '</h2>' +
+      '<p class="sub">' + st.subtitle + '</p>' +
+      '<div class="mini-card cardchip">' +
+        '<div class="tface tfront">' + TarotArt.frontSVG(st.card, st.reversed) + '</div>' +
+        '<div><p class="chipname">' + st.chip + '</p>' +
+        '<p class="chipnote">' + (hasCustomDraw ? '타로 탭에서 뽑은 카드가 오늘 풀이에 들어갔어요.' : '오늘 날짜와 생년월일로 정해진 카드예요.') + '</p></div>' +
       '</div>' +
-      '<details class="why"><summary>왜 오늘 이런가 (근거 보기)</summary>' +
+      st.paras.map(function(p){ return '<p class="para">' + p + '</p>'; }).join('') +
+      (st.chung ? '<span class="flag">오늘은 부딪히는 날이에요 — 큰 결정은 하루 미루세요</span>' : '') +
+      '<div class="do-dont">' +
+        '<div class="do"><b>오늘 할 일</b><ol>' + st.dos.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol></div>' +
+        '<div class="dont"><b>오늘 피할 것</b><ul>' + st.donts.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+      '</div>' +
+      '<details class="why"><summary>왜 오늘 이런가</summary>' +
         '<ul class="lines" style="margin-top:10px">' +
-          cs.reasons.map(function(x){ return '<li><b>' + x.label + '</b>' + x.text + '</li>'; }).join('') +
+          st.reasons.map(function(x){ return '<li><b>' + x.label + '</b>' + x.text + '</li>'; }).join('') +
         '</ul>' +
       '</details>' +
     '</div>';
 
     html += '<div class="panel">' +
-      '<p class="eyebrow">' + (hasCustomDraw ? '방금 뽑은 타로 연동됨' : '오늘의 기본 카드') + '</p>' +
-      '<div class="mini-card">' +
-        '<div class="tface tfront">' + TarotArt.frontSVG(focusCard, focusRev) + '</div>' +
-        '<div><h2 style="font-size:19px">' + focusCard.name + (focusRev ? ' · 거꾸로 뽑힘' : '') + '</h2>' +
-        '<p class="sub" style="margin:6px 0 0">' + (focusRev ? focusCard.rev : focusCard.up) + '</p></div>' +
-      '</div>' +
-      (activeCards.length > 1 ? '<div class="card-chips">' + activeCards.map(function(c, idx){
-        return '<span class="' + (idx === focusIdx ? 'cur' : '') + '">' + c.name + (activeRevs[idx] ? '(거꾸로)' : '') + '</span>';
-      }).join('') + '</div>' : '') +
-      '<p class="note">' + (hasCustomDraw ? '타로 탭에서 뽑은 카드가 오늘 리딩에 반영됐어요.' : '타로 탭에서 직접 카드를 뽑으면 그 카드에 맞춰 오늘 리딩이 바뀝니다.') + '</p>' +
-      '<button class="ghost" id="todayDrawBtn">' + (hasCustomDraw ? '타로 다시 뽑기' : '타로 직접 뽑기') + '</button>' +
-    '</div>';
-
-    html += '<div class="panel"><p class="eyebrow">영역별 풀이 · ' + r.dayMasterInfo.sub + '</p><ul class="lines">' +
-      life.map(function(x){ return '<li><b>' + x.label + '</b>' + x.text + '</li>'; }).join('') +
+      '<p class="eyebrow">이번 주 한 가지</p>' +
+      '<p class="para">' + st.week + '</p>' +
+      '<p class="eyebrow" style="margin-top:20px">오늘의 네 가지 흐름</p>' +
+      '<ul class="lines">' +
+        life.map(function(x){ return '<li><b>' + x.label + '</b>' + x.text + '</li>'; }).join('') +
       '</ul>' +
-      '<p class="note"><b style="color:var(--gold)">이번 주 한 가지</b> — ' + week + '</p>' +
-      '<p class="note">' + z.sym + ' ' + z.name + ' — ' + Extra.dailyLine(z.key, dateLabel) + '</p>' +
-      (p.type ? '' : '<button class="primary" id="todayToMbti" style="margin-top:14px">MBTI 넣고 더 정확히 보기</button>') +
+      '<button class="ghost" id="todayDrawBtn">' + (hasCustomDraw ? '타로 다시 뽑기' : '타로 직접 뽑기') + '</button>' +
+      (code ? '' : '<button class="ghost" id="todayToMbti">성격 유형 넣고 더 정확히 보기</button>') +
     '</div>';
 
     box.innerHTML = html;
@@ -777,8 +810,6 @@
     var tm = document.getElementById('todayToMbti');
     if(tm) tm.addEventListener('click', function(){ showTab('mbti'); });
   }
-  function renderToday(){ renderTodayStory(); }
-  function renderSynth(){ renderTodayStory(); }
 
   /* ---------- 성격 유형 ---------- */
   var mbti = { answers: [], step: 0 };
@@ -863,7 +894,7 @@
         '<button class="primary" id="mbtiMine">나도 해 보기</button></div>';
     }
 
-    /* 1. 캐프처 존 */
+    /* 1. 캡처 존 */
     html += '<div class="share-frame">' +
       '<p class="eyebrow" style="margin-bottom:10px">내 성격 유형</p>' +
       '<p class="nick">' + t.nick + '</p>' +
@@ -888,11 +919,11 @@
       html += '</div>';
     }
 
-    /* 3. 설명 3문장 */
+    /* 3. 설명 */
     html += '<div class="panel"><p class="eyebrow">어떤 사람인가</p>' +
-      t.desc.map(function(s){ return '<p style="margin:0 0 12px">' + s + '</p>'; }).join('') + '</div>';
+      t.desc.map(function(s){ return '<p class="para">' + s + '</p>'; }).join('') + '</div>';
 
-    /* 4. 강점 2 · 주의점 2 */
+    /* 4. 강점 · 주의점 */
     html += '<div class="panel"><p class="eyebrow">강점과 주의점</p>' +
       '<div class="two"><div><b>이런 건 잘해요</b><ul>' + t.good.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ul></div>' +
       '<div><b>가끔 발목 잡히는 곳</b><ul>' + t.care.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ul></div></div></div>';
@@ -905,12 +936,12 @@
       var r2 = null;
       try{ r2 = Saju.calculate(birth); }catch(e){}
       if(r2){
-        html += Synth.bridge(r2, res.code).map(function(s){ return '<p style="margin:0 0 10px">' + s + '</p>'; }).join('');
-        html += '<button class="primary" id="bridgeSynth" style="margin-top:6px">종합 해석 보기</button>';
+        html += Synth.bridge(r2, res.code).map(function(s){ return '<p class="para">' + s + '</p>'; }).join('');
+        html += '<button class="primary" id="bridgeSynth" style="margin-top:6px">오늘 화면에서 함께 보기</button>';
       }
       html += '<button class="ghost" id="bridgeBtn">내 사주에서 겹쳐 보기</button>';
     } else {
-      html += '<p style="margin:0 0 14px">생년월일을 넣으면 같은 유형이도 결이 어떻게 다른지 볼 수 있어요. 30초면 돼요.</p>' +
+      html += '<p class="para">생년월일을 넣으면 같은 유형이도 결이 어떻게 다른지 볼 수 있어요. 30초면 돼요.</p>' +
         '<button class="primary" id="bridgeBtn">사주 넣고 겹쳐 보기</button>';
     }
     html += '</div>';
@@ -929,7 +960,7 @@
       '<p class="share-url">' + shareLink(res) + '</p>' +
       '<p class="note" style="margin-top:8px">위 주소를 길게 눌러 복사해도 됩니다.</p></div>';
 
-    /* 8. 다시 / 다음 한 걸음 */
+    /* 8. 다시 / 다음 */
     html += '<div class="panel">' +
       (res.shared ? '' : '<button class="primary" id="mbtiAgain">다시 해 보기</button>') +
       '<button class="ghost" id="nextTarot" style="margin-top:10px">이번엔 타로 한 장</button>' +
@@ -952,9 +983,9 @@
     if(copyBtn) copyBtn.addEventListener('click', function(){
       var url = shareLink(res);
       var msg = document.getElementById('shareMsg');
+      msg.innerHTML = '아래 주소를 길게 눌러 복사해 주세요.<br><span style="user-select:all; word-break:break-all; color:var(--gold)">' + url + '</span>';
       copyText(url, function(ok){
         if(ok){ msg.textContent = '링크를 복사했어요. 카톡에 붙여 넣으면 됩니다.'; }
-        else { msg.innerHTML = '아래 주소를 길게 눌러 복사해 주세요.<br><span style="user-select:all; word-break:break-all; color:var(--gold)">' + url + '</span>'; }
       });
     });
 
@@ -1000,7 +1031,7 @@
       document.getElementById('mbtiQuiz').hidden = true;
       renderMbtiResult(res);
       renderSaju();
-      renderSynth();
+      renderTodayStory();
       window.scrollTo({top:0, behavior:'smooth'});
     } else {
       renderQuestion();
