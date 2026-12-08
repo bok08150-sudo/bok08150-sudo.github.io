@@ -332,7 +332,43 @@
     '</svg>';
   }
 
-  var api = { backSVG: backSVG, frontSVG: frontSVG };
+  var MAJOR_SLUG = ['fool', 'magician', 'high-priestess', 'empress', 'emperor', 'hierophant', 'lovers', 'chariot', 'strength', 'hermit', 'wheel-of-fortune', 'justice', 'hanged-cat', 'death', 'temperance', 'devil', 'tower', 'star', 'moon', 'sun', 'judgement', 'world'];
+  var SUIT_FILE = { wand: 'wands', cup: 'cups', sword: 'swords', pent: 'pentacles' };
+  var COURT_SLUG = ['page', 'knight', 'queen', 'king'];
+
+  function pad2(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  /* 카드 한 장의 일러스트 파일 경로 — saju-tarot/cards/{id}.webp */
+  function imagePath(card) {
+    if (!card) return null;
+    if (card.major) {
+      var i = parseInt(String(card.id).slice(1), 10) || 0;
+      if (i < 0 || i > 21) return null;
+      return 'cards/major-' + pad2(i) + '-' + MAJOR_SLUG[i] + '.webp';
+    }
+    var s = SUIT_FILE[card.glyph];
+    if (!s) return null;
+    if (String(card.id).indexOf('C') >= 0) {
+      var ci = parseInt(String(card.id).split('C')[1], 10) || 0;
+      if (ci < 0 || ci > 3) return null;
+      return 'cards/' + s + '-' + COURT_SLUG[ci] + '.webp';
+    }
+    var n = parseInt(card.mark, 10) || 1;
+    if (n < 1 || n > 10) return null;
+    return 'cards/' + s + '-' + pad2(n) + '.webp';
+  }
+
+  /* 카드 앞면 — 고양이 일러스트가 있으면 이미지, 없으면 기존 SVG로 넘어간다 */
+  function frontHTML(card, reversed) {
+    var p = imagePath(card);
+    if (!p) return frontSVG(card, reversed);
+    return '<img class="tart-img' + (reversed ? ' is-rev' : '') + '" src="' + p + '" alt="' +
+      (card.name ? card.name + ' 타로 카드' : '타로 카드') + '" loading="lazy" decoding="async">';
+  }
+
+  var api = { backSVG: backSVG, frontSVG: frontSVG, frontHTML: frontHTML, imagePath: imagePath };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.TarotArt = api;
 })(typeof window !== 'undefined' ? window : globalThis);
