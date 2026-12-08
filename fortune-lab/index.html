@@ -101,6 +101,8 @@
   h2.oneline{font-size:20px; line-height:1.48; margin:0 0 6px; letter-spacing:0}
   .sub{margin:0 0 12px; color:var(--muted); font-size:14px}
   .note{margin:14px 0 0; font-size:13.5px; color:var(--muted); line-height:1.66}
+  .hint{margin:-6px 0 14px; font-size:13px; color:var(--muted); line-height:1.5; min-height:19px}
+  .hint b{color:var(--gold); font-weight:700}
   .para{margin:0 0 13px; font-size:15.5px; line-height:1.8; letter-spacing:-0.005em}
   .para:last-child{margin-bottom:0}
   .sym{font-variant-emoji:text; font-family:'Hahmlet',serif}
@@ -300,9 +302,11 @@
           <label class="field"><span>이름 (없어도 됩니다)</span>
             <input type="text" id="fName" inputmode="text" placeholder="예: 지우">
           </label>
-          <label class="field"><span>태어난 날 (양력)</span>
-            <input type="date" id="fDate" required>
+          <label class="field"><span>생년월일 (양력)</span>
+            <input type="text" id="fDate" inputmode="numeric" autocomplete="bday" maxlength="10"
+                   placeholder="예: 19840815" aria-describedby="fDateHint" required>
           </label>
+          <p class="hint" id="fDateHint">숫자 여덟 자리만 치면 돼요. 1984년 8월 15일이면 <b>19840815</b></p>
           <div class="row2">
             <label class="field"><span>태어난 시각</span>
               <input type="time" id="fTime" value="12:00">
@@ -448,16 +452,43 @@
   /* ---------- 사주 ---------- */
   function pad(n){ return (n<10?'0':'') + n; }
 
+  function parseDateText(v){
+    var s = String(v || '').replace(/[^0-9]/g, '');
+    if(s.length !== 8) return null;
+    var y = parseInt(s.slice(0,4),10), m = parseInt(s.slice(4,6),10), d = parseInt(s.slice(6,8),10);
+    if(!(y >= 1900 && y <= 2100) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return null;
+    var dt = new Date(y, m - 1, d);
+    if(dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return { y: y, m: m, d: d };
+  }
+
+  function updateDateHint(){
+    var el = $('#fDate'), hint = $('#fDateHint');
+    if(!el || !hint) return;
+    var raw = String(el.value || '').replace(/[^0-9]/g, '');
+    if(!raw){ hint.innerHTML = '숫자 여덟 자리만 치면 돼요. 1984년 8월 15일이면 <b>19840815</b>'; return; }
+    if(raw.length < 8){ hint.innerHTML = (8 - raw.length) + '자리 남았어요.'; return; }
+    var p = parseDateText(raw);
+    hint.innerHTML = p
+      ? '<b>' + p.y + '년 ' + p.m + '월 ' + p.d + '일</b> (양력)'
+      : '날짜를 다시 확인해 주세요. 예: 19840815';
+  }
+
   function getBirthFromForm(){
-    var dv = $('#fDate').value;
-    if(!dv) return null;
-    var parts = dv.split('-');
+    var p = parseDateText($('#fDate').value);
+    if(!p){
+      var el = $('#fDate');
+      if(el && el.focus) el.focus();
+      if(window.navigator && navigator.vibrate) try{ navigator.vibrate(30); }catch(e){}
+      updateDateHint();
+      return null;
+    }
     var unknown = $('#fUnknown').checked;
     var tv = $('#fTime').value || '12:00';
     var tp = tv.split(':');
     return {
       name: $('#fName').value.trim(),
-      y: parseInt(parts[0],10), m: parseInt(parts[1],10), d: parseInt(parts[2],10),
+      y: p.y, m: p.m, d: p.d,
       hour: parseInt(tp[0],10), minute: parseInt(tp[1],10),
       unknownTime: unknown,
       blood: $('#fBlood') ? $('#fBlood').value : ''
@@ -467,10 +498,12 @@
   function fillForm(b){
     if(!b) return;
     $('#fName').value = b.name || '';
-    $('#fDate').value = b.y + '-' + pad(b.m) + '-' + pad(b.d);
+    $('#fDate').value = '' + b.y + pad(b.m) + pad(b.d);
     $('#fTime').value = pad(b.hour||12) + ':' + pad(b.minute||0);
     $('#fUnknown').checked = !!b.unknownTime;
+    if($('#fTime')) $('#fTime').disabled = !!b.unknownTime;
     if($('#fBlood')) $('#fBlood').value = b.blood || '';
+    updateDateHint();
   }
 
   function pillarHTML(p, isDay){
@@ -521,7 +554,7 @@
     var ohengNote = [];
     r.low.forEach(function(el){ ohengNote.push(Saju.EL_LACK[el]); });
     r.high.forEach(function(el){ ohengNote.push(Saju.EL_MANY[el]); });
-    if(!ohengNote.length) ohengNote.push('다섯 기운이 고르게 섞여 있어요. 하나를 억지로 채우기보다 리듬을 지키는 게 낫습니다.');
+    if(!ohengNote.length) ohengNote.push('다섯 가지가 고르게 섞여 있어요. 하나를 억지로 채우기보다 리듬을 지키는 게 낫습니다.');
 
     var sipRows = det.groupOrder.map(function(g){
       return { name: g + ' ' + { '비겁':'比劫','식상':'食傷','재성':'財星','관성':'官星','인성':'印星' }[g], count: det.groups[g], step: Deep.stepOf(det.groups[g]) };
@@ -613,6 +646,27 @@
     var res = $('#sajuResult');
     if(res && res.scrollIntoView) res.scrollIntoView({behavior:'smooth', block:'start'});
   });
+
+  /* 생년월일 입력 돕기 — 숫자만 치면 바로 날짜로 보여 준다 */
+  (function(){
+    var el = $('#fDate');
+    if(!el) return;
+    el.addEventListener('input', updateDateHint);
+    el.addEventListener('blur', function(){
+      var p = parseDateText(el.value);
+      if(p) el.value = '' + p.y + pad(p.m) + pad(p.d);
+      updateDateHint();
+    });
+  })();
+
+  /* 시각을 모르면 시각 칸은 잠근다 */
+  (function(){
+    var chk = $('#fUnknown'), t = $('#fTime');
+    if(!chk || !t) return;
+    var sync = function(){ t.disabled = !!chk.checked; };
+    chk.addEventListener('change', sync);
+    sync();
+  })();
 
   /* ---------- 타로 ---------- */
   var SPREADS = {
@@ -710,11 +764,12 @@
     var rr = null;
     if(state.birth){ try{ rr = Saju.calculate(state.birth); }catch(e){} }
     var tr = Deep.tarotReading(state.drawn, state.reversed, state.spread, rr, birthSeed());
+    var posName = function(p){ try{ return Deep.posPlain ? Deep.posPlain(p) : p; }catch(e){ return p; } };
     var lines = tr.items.map(function(it){
-      return '<li><b>' + it.pos + ' 자리 · ' + it.card.name + ' · ' + it.dir + '</b>' + it.detail + '</li>';
+      return '<li><b>' + posName(it.pos) + ' · ' + it.card.name + ' · ' + it.dir + '</b>' + it.detail + '</li>';
     }).join('');
     var seals = tr.items.filter(function(it){ return it.seal; }).map(function(it){
-      return '<li><b>' + it.pos + ' · ' + it.card.name + '</b>' + it.seal + '</li>';
+      return '<li><b>' + posName(it.pos) + ' · ' + it.card.name + '</b>' + it.seal + '</li>';
     }).join('');
 
     /* 사주 × 타로 통합 해석 — 카드별 리딩 바로 뒤에 눈에 보이게 */
@@ -742,7 +797,9 @@
         '</div>';
 
     var box = $('#reading');
-    box.innerHTML = '<p class="eyebrow">카드별 리딩</p><ul class="lines">' + lines + '</ul>' +
+    box.innerHTML = '<p class="eyebrow">카드별 리딩</p>' +
+      '<p class="note" style="margin:0 0 12px">컵은 마음·관계, 소드는 생각·말, 완드는 일·움직임, 펜타클은 돈·현실을 말해요. 정방향은 그 흐름대로 가는 것, 거꾸로는 그 흐름이 막히거나 비틀린 것을 뜻해요.</p>' +
+      '<ul class="lines">' + lines + '</ul>' +
       '<p class="closing">' + tr.summary + '</p>' +
       mergedBox +
       (seals ? '<details class="why"><summary>사주와 맞물린 속내</summary><ul class="lines" style="margin-top:10px">' + seals + '</ul></details>' : '') +
@@ -975,13 +1032,15 @@
     if(hasBars){
       html += '<div class="panel"><p class="eyebrow">네 축의 강도</p>';
       res.axes.forEach(function(a){
-        var pct = Math.round(a.r / (a.l + a.r) * 100);
+        var total = (a.l + a.r) || 1;
+        var rp = Math.round(a.r / total * 100);
+        var lp = 100 - rp;
         html += '<div class="axis">' +
           '<span class="ax-side' + (a.pick === a.left ? ' on' : '') + '">' + a.left + '</span>' +
-          '<span class="ax-track"><i style="left:' + pct + '%"></i></span>' +
+          '<span class="ax-track"><i style="left:' + rp + '%"></i></span>' +
           '<span class="ax-side' + (a.pick === a.right ? ' on' : '') + '">' + a.right + '</span>' +
           '</div>' +
-          '<p class="axcap">' + a.label + ' · ' + a.left + ' ' + a.l + ' : ' + a.r + ' ' + a.right + (a.boundary ? ' · 경계에 가까움' : '') + '</p>';
+          '<p class="axcap">' + a.label + ' · <b>' + a.left + ' ' + lp + '%</b> : <b>' + a.right + ' ' + rp + '%</b>' + (a.boundary ? ' · 경계에 가까워요' : '') + '</p>';
       });
       html += '</div>';
     }
@@ -1066,7 +1125,7 @@
   }
 
   function renderQuestion(){
-    var qs = Mbti.QUESTIONS, i = mbti.step, q = qs[i];
+    var qs = mbti.qs || Mbti.QUESTIONS, i = mbti.step, q = qs[i];
     var seg = '';
     for(var k = 0; k < qs.length; k++){ seg += '<i class="' + (k <= i ? 'on' : '') + '"></i>'; }
     document.getElementById('qSeg').innerHTML = seg;
@@ -1078,7 +1137,7 @@
   }
 
   function startQuiz(){
-    mbti = { answers: [], step: 0 };
+    mbti = { answers: [], step: 0, qs: Mbti.pickQuestions(4) };
     document.getElementById('mbtiResult').innerHTML = '';
     document.getElementById('mbtiIntro').hidden = true;
     document.getElementById('mbtiQuiz').hidden = false;
@@ -1087,11 +1146,12 @@
   }
 
   function answerMbti(which){
-    var q = Mbti.QUESTIONS[mbti.step];
+    var qs = mbti.qs || Mbti.QUESTIONS;
+    var q = qs[mbti.step];
     if(!q) return;
     mbti.answers.push(which === 'a' ? q.a.l : q.b.l);
     mbti.step += 1;
-    if(mbti.step >= Mbti.QUESTIONS.length){
+    if(mbti.step >= qs.length){
       var res = Mbti.score(mbti.answers);
       res.saved = true;
       saveMbti(res);

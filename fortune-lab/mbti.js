@@ -20,7 +20,36 @@
     { q: '단체 대화방에서 내 모습은?', a: { t: '흐름을 보다가 필요할 때 말한다', l: 'I' }, b: { t: '대화가 끊기면 화제를 꺼낸다', l: 'E' } },
     { q: '새 앱을 처음 켰을 때?', a: { t: '필요한 기능부터 바로 써 본다', l: 'S' }, b: { t: '화면을 둘러보며 전체 구조를 파악한다', l: 'N' } },
     { q: '동료가 피드백을 부탁하면?', a: { t: '잘한 점을 먼저, 고칠 점은 조심스럽게', l: 'F' }, b: { t: '고칠 점을 정확히 짚는다', l: 'T' } },
-    { q: '선택지가 여러 개일 때?', a: { t: '빨리 정하면 후련하다', l: 'J' }, b: { t: '열어 두고 더 알아본다', l: 'P' } }
+    { q: '선택지가 여러 개일 때?', a: { t: '빨리 정하면 후련하다', l: 'J' }, b: { t: '열어 두고 더 알아본다', l: 'P' } },
+
+    /* --- 추가 문항 (매번 다른 조합으로 뽑힘) --- */
+    { q: '약속이 갑자기 취소되면?', a: { t: '누구 부를까 연락해 본다', l: 'E' }, b: { t: '잘됐다 싶어 혼자만의 시간을 즐긴다', l: 'I' } },
+    { q: '힘든 일이 생기면?', a: { t: '바로 누군가에게 전화한다', l: 'E' }, b: { t: '정리될 때까지 혼자 둔다', l: 'I' } },
+    { q: '모르는 사람들과 한 테이블에 앉으면?', a: { t: '먼저 인사하고 말을 건다', l: 'E' }, b: { t: '누가 말 걸 때까지 조용히 있는다', l: 'I' } },
+    { q: '발표나 회의에서 나는?', a: { t: '말하면서 생각이 정리된다', l: 'E' }, b: { t: '생각을 다 정리한 뒤 말한다', l: 'I' } },
+    { q: '오래 혼자 지내면?', a: { t: '사람이 그리워진다', l: 'E' }, b: { t: '그럭저럭 잘 지낸다', l: 'I' } },
+    { q: '처음 보는 사람과 대화할 때?', a: { t: '주제를 찾아 먼저 꺼낸다', l: 'E' }, b: { t: '상대가 꺼내는 주제에 맞춘다', l: 'I' } },
+
+    { q: '새로운 일을 배울 때?', a: { t: '예시와 사례부터 본다', l: 'S' }, b: { t: '원리와 전체 그림부터 이해한다', l: 'N' } },
+    { q: '물건을 고를 때 더 중요한 건?', a: { t: '지금 쓰기에 편한가', l: 'S' }, b: { t: '앞으로 어떻게 쓸 수 있는가', l: 'N' } },
+    { q: '친구가 여행 사진을 보여 주면?', a: { t: '어디서 찍었는지 묻는다', l: 'S' }, b: { t: '그때 무슨 생각이었는지 궁금해한다', l: 'N' } },
+    { q: '기사를 읽으면?', a: { t: '사실관계가 맞는지 본다', l: 'S' }, b: { t: '이게 무슨 의미인지 생각한다', l: 'N' } },
+    { q: '설명은 어느 쪽이 편한가?', a: { t: '순서대로 구체적인 설명', l: 'S' }, b: { t: '비유와 예시로 전체를 잡는 설명', l: 'N' } },
+    { q: '평소 머릿속에 떠 있는 건?', a: { t: '해야 할 일 목록', l: 'S' }, b: { t: '아직 없는 장면들', l: 'N' } },
+
+    { q: '누가 울면서 이야기하면?', a: { t: '뭐가 문제였는지 정리해 주고 싶다', l: 'T' }, b: { t: '일단 마음을 읽어 주는 게 먼저다', l: 'F' } },
+    { q: '규칙이 상황에 안 맞을 때?', a: { t: '정한 건 지키는 게 맞다', l: 'T' }, b: { t: '상황에 따라 유동적이어도 된다', l: 'F' } },
+    { q: '칭찬을 들으면?', a: { t: '무엇이 좋았는지 정확히 묻는다', l: 'T' }, b: { t: '그 말이 오래 마음에 남는다', l: 'F' } },
+    { q: '계획이 틀어졌을 때 먼저 드는 생각은?', a: { t: '어디서 어긋났는지', l: 'T' }, b: { t: '같이 한 사람들 기분', l: 'F' } },
+    { q: '사람을 볼 때?', a: { t: '말과 행동이 일관적인지', l: 'T' }, b: { t: '함께 있을 때 어떤 느낌인지', l: 'F' } },
+    { q: '할 말이 생기면?', a: { t: '근거를 정리해 그대로 말한다', l: 'T' }, b: { t: '상대가 어떻게 받을지 먼저 생각한다', l: 'F' } },
+
+    { q: '주말 계획은?', a: { t: '시간까지 정해 둬야 편하다', l: 'J' }, b: { t: '큰 틀만 정해 둔다', l: 'P' } },
+    { q: '여행 짐은?', a: { t: '목록 만들어 미리 싼다', l: 'J' }, b: { t: '전날 필요할 때 넣는다', l: 'P' } },
+    { q: '마감이 일주일 남았을 때?', a: { t: '미리 끝내 두고 싶다', l: 'J' }, b: { t: '그날 몰아서 집중한다', l: 'P' } },
+    { q: '갑자기 좋은 자리가 생기면?', a: { t: '이미 잡힌 일정과 견줘 본다', l: 'J' }, b: { t: '일단 가 본다', l: 'P' } },
+    { q: '사진첩은?', a: { t: '폴더로 정리해 둔다', l: 'J' }, b: { t: '일단 찍어 두고 나중에 찾는다', l: 'P' } },
+    { q: '대화가 계획대로 흘러가지 않으면?', a: { t: '다시 순서로 돌리고 싶다', l: 'J' }, b: { t: '흘러가는 대로 두는 게 재밌다', l: 'P' } }
   ];
 
   var TYPES = {
@@ -183,9 +212,32 @@
     return { code: code, axes: axes, counts: c, boundary: axes.filter(function(a){ return a.boundary; }).map(function(a){ return a.key; }) };
   }
 
+  /* 축마다 perAxis 문항을 무작위로 뽑아 순서도 섞는다. 할 때마다 다른 질문이 나온다. */
+  function pickQuestions(perAxis) {
+    var n = perAxis || 4;
+    function shuffle(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    var picked = [];
+    AXES.forEach(function (ax) {
+      var pool = QUESTIONS.filter(function (q) {
+        var letters = [q.a && q.a.l, q.b && q.b.l];
+        return letters.indexOf(ax.left) !== -1 || letters.indexOf(ax.right) !== -1;
+      });
+      picked = picked.concat(shuffle(pool).slice(0, n));
+    });
+    return shuffle(picked);
+  }
+
   var api = {
     QUESTIONS: QUESTIONS, TYPES: TYPES, AXES: AXES,
-    DAY_MASTER: DAY_MASTER, ELEMENT_LINE: ELEMENT_LINE, score: score
+    DAY_MASTER: DAY_MASTER, ELEMENT_LINE: ELEMENT_LINE, score: score,
+    pickQuestions: pickQuestions
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.Mbti = api;
