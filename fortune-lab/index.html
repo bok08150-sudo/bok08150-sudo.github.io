@@ -175,6 +175,7 @@
   .lines li b{display:block; font-size:11.5px; letter-spacing:.14em; color:var(--gold); margin-bottom:5px; font-weight:700}
   .closing{margin:16px 0 0; padding:14px; border-left:2px solid var(--gold); font-family:'Hahmlet',serif;
     font-size:15.5px; line-height:1.7}
+  .merged-lead{margin:0 0 13px; font-family:'Hahmlet',serif; font-size:17px; line-height:1.66; letter-spacing:-0.005em}
 
   /* 오늘 */
   .iljin{font-family:'Hahmlet',serif; font-size:46px; line-height:1.1; letter-spacing:.06em; margin:2px 0 6px}
@@ -415,9 +416,10 @@
     });
   }
   function showTab(name){
+    var scrollSel = null;
     if(name === 'saju'){ name = 'analysis'; showSub('saju'); }
     else if(name === 'mbti'){ name = 'analysis'; showSub('mbti'); }
-    else if(name === 'synth'){ name = 'today'; }
+    else if(name === 'synth'){ name = 'tarot'; scrollSel = '#mergedPanel'; }
     ['today','analysis','tarot'].forEach(function(t){
       var sec = $('#tab-' + t);
       if(sec) sec.hidden = (t !== name);
@@ -426,7 +428,13 @@
       b.classList.toggle('on', b.getAttribute('data-tab') === name);
     });
     if(name === 'today') renderTodayStory();
-    window.scrollTo({top:0, behavior:'smooth'});
+    if(scrollSel) ensureReading();
+    var target = scrollSel ? document.querySelector(scrollSel) : null;
+    if(target && target.scrollIntoView){
+      target.scrollIntoView({behavior:'smooth', block:'start'});
+    } else {
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
   }
   document.querySelectorAll('nav.tabs button').forEach(function(b){
     b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
@@ -526,6 +534,24 @@
       d.paras.map(function(p){ return '<p class="para">' + p + '</p>'; }).join('') +
       '</div>';
 
+    /* 오늘 뽑아 둔 카드가 있으면 사주 옆에 같이 세운다 */
+    if(state.drawn.length && state.flipped.every(Boolean)){
+      var focusIdx = state.drawn.length === 3 ? (state.spread === 'love' ? 0 : 1) : 0;
+      var fCard = state.drawn[focusIdx];
+      var fRev = !!state.reversed[focusIdx];
+      var mrd = null;
+      try{ mrd = Deep.mergedReading(r, state.drawn, state.reversed, state.spread, mb ? mb.code : null, now, (b.name || '').trim(), birthSeed()); }catch(e3){}
+      var leadRest = mrd ? mrd.lead : '';
+      var leadDot = leadRest.indexOf('. ');
+      if(leadDot > 0) leadRest = leadRest.slice(leadDot + 2);
+      html += '<div class="panel">' +
+        '<p class="eyebrow">오늘 뽑은 카드와 겹쳐 보기</p>' +
+        '<h2 class="oneline">' + fCard.name + ' · ' + (fRev ? '거꾸로' : '정방향') + '</h2>' +
+        '<p class="sub">' + (fRev ? fCard.rev : fCard.up) + '</p>' +
+        (leadRest ? '<p class="para">' + leadRest + '</p>' : '') +
+        '<button class="primary" id="sajuToMerged">사주·타로 통합 해석 보기</button></div>';
+    }
+
     html += '<div class="panel"><p class="eyebrow">올해 흐름</p>' +
       '<h2>' + d.yearTitle + '</h2>' +
       '<p class="para" style="margin-top:10px">' + d.yearBody + '</p>' +
@@ -570,6 +596,8 @@
     box.innerHTML = html;
     var toM = document.getElementById('toMbtiFromSaju');
     if(toM) toM.addEventListener('click', function(){ showTab('mbti'); });
+    var toMerge = document.getElementById('sajuToMerged');
+    if(toMerge) toMerge.addEventListener('click', function(){ showTab('synth'); });
   }
 
   $('#birthForm').addEventListener('submit', function(e){
@@ -637,6 +665,7 @@
     state.flipped = flipped;
     saveDraw();
     renderTodayStory();
+    if(state.birth) renderSaju();
   }
 
   function draw(){
@@ -665,6 +694,14 @@
     if(state.flipped.every(Boolean)) showReading();
     else $('#deckHint').textContent = '남은 카드를 눌러 주세요.';
     renderTodayStory();
+    if(state.birth) renderSaju();
+  }
+
+  function ensureReading(){
+    if(!state.drawn.length) return false;
+    if(!state.flipped.every(Boolean)) return false;
+    if($('#reading').hidden || !document.getElementById('mergedPanel')) showReading();
+    return true;
   }
 
   function showReading(){
@@ -677,18 +714,46 @@
     var seals = tr.items.filter(function(it){ return it.seal; }).map(function(it){
       return '<li><b>' + it.pos + ' · ' + it.card.name + '</b>' + it.seal + '</li>';
     }).join('');
+
+    /* 사주 × 타로 통합 해석 — 카드별 리딩 바로 뒤에 눈에 보이게 */
+    var merged = null;
+    if(rr){
+      var mbCode = null;
+      var mbSaved = loadMbti();
+      if(mbSaved) mbCode = mbSaved.code;
+      try{
+        merged = Deep.mergedReading(rr, state.drawn, state.reversed, state.spread, mbCode, new Date(), (state.birth.name || '').trim(), birthSeed());
+      }catch(e){ merged = null; }
+    }
+    var mergedBox = merged
+      ? '<div class="panel" id="mergedPanel" style="margin-top:18px">' +
+          '<p class="eyebrow">사주와 타로, 한 번에 읽기</p>' +
+          '<h2 class="oneline">' + merged.title + '</h2>' +
+          '<p class="merged-lead">' + merged.lead + '</p>' +
+          merged.paras.map(function(p){ return '<p class="para">' + p + '</p>'; }).join('') +
+          '<p class="closing">' + merged.verdict + '</p>' +
+        '</div>'
+      : '<div class="panel" id="mergedPanel" style="margin-top:18px">' +
+          '<p class="eyebrow">사주와 타로, 한 번에 읽기</p>' +
+          '<p class="para">같은 카드도 사람마다 다르게 걸려요. 생년월일을 넣으면 이 카드를 당신 사주와 겹쳐서 읽어 줄게요.</p>' +
+          '<button class="primary" id="mergedToSaju">생년월일 넣고 겹쳐 보기</button>' +
+        '</div>';
+
     var box = $('#reading');
     box.innerHTML = '<p class="eyebrow">카드별 리딩</p><ul class="lines">' + lines + '</ul>' +
       '<p class="closing">' + tr.summary + '</p>' +
+      mergedBox +
       (seals ? '<details class="why"><summary>사주와 맞물린 속내</summary><ul class="lines" style="margin-top:10px">' + seals + '</ul></details>' : '') +
-      '<button class="primary" id="readingSynth" style="margin-top:16px">오늘 화면에서 보기</button>' +
+      '<button class="primary" id="readingToday" style="margin-top:16px">오늘 화면에서 보기</button>' +
       '<button class="ghost" id="readingBridge">내 사주 · 성격 유형 보기</button>' +
       '<button class="ghost" id="againBtn">다시 뽑기</button>';
     box.hidden = false;
     var rBridge = document.getElementById('readingBridge');
     if(rBridge) rBridge.addEventListener('click', function(){ showTab('saju'); });
-    var rSynth = document.getElementById('readingSynth');
-    if(rSynth) rSynth.addEventListener('click', function(){ showTab('synth'); });
+    var rToday = document.getElementById('readingToday');
+    if(rToday) rToday.addEventListener('click', function(){ showTab('today'); });
+    var mSaju = document.getElementById('mergedToSaju');
+    if(mSaju) mSaju.addEventListener('click', function(){ showTab('saju'); });
     $('#deckHint').textContent = '다시 보고 싶으면 위쪽에서 섞어요.';
     var again = document.getElementById('againBtn');
     if(again) again.addEventListener('click', draw);
@@ -937,7 +1002,7 @@
       try{ r2 = Saju.calculate(birth); }catch(e){}
       if(r2){
         html += Synth.bridge(r2, res.code).map(function(s){ return '<p class="para">' + s + '</p>'; }).join('');
-        html += '<button class="primary" id="bridgeSynth" style="margin-top:6px">오늘 화면에서 함께 보기</button>';
+        html += '<button class="primary" id="bridgeSynth" style="margin-top:6px">사주·타로 통합 해석 보기</button>';
       }
       html += '<button class="ghost" id="bridgeBtn">내 사주에서 겹쳐 보기</button>';
     } else {
