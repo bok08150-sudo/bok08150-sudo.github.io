@@ -298,7 +298,7 @@
       <div id="sub-saju">
         <form id="birthForm" class="panel" autocomplete="off">
           <p class="eyebrow">생년월일</p>
-          <label class="field"><span>이름 (없어도 됩니다)</span>
+          <label class="field"><span>이름 (없어도 돼요)</span>
             <input type="text" id="fName" inputmode="text" placeholder="예: 지우">
           </label>
           <label class="field"><span>생년월일 (양력)</span>
@@ -312,7 +312,7 @@
             </label>
           </div>
           <label class="chk"><input type="checkbox" id="fUnknown"> 태어난 시각을 몰라요</label>
-          <label class="field"><span>혈액형 (선택 · 재미로만 봅니다)</span>
+          <label class="field"><span>혈액형 (선택 · 재미로만 봐요)</span>
             <select id="fBlood">
               <option value="">모름</option>
               <option value="A">A형</option>
@@ -322,17 +322,17 @@
             </select>
           </label>
           <button type="submit" class="primary">사주 보기</button>
-          <p class="note">양력 기준이에요. 절기로 달을 나누고, 시각을 모르면 세 기둥으로 봅니다.</p>
+          <p class="note">양력 기준이에요. 절기로 달을 나누고, 시각을 모르면 세 기둥으로 봐요.</p>
         </form>
         <div id="sajuResult"></div>
       </div>
       <div id="sub-mbti" hidden>
         <div class="panel" id="mbtiIntro">
           <p class="eyebrow">성격 유형</p>
-          <h2>16문항, 1분 반</h2>
-          <p class="sub" style="margin-bottom:16px">정해진 답은 없어요. 요즘 내가 어느 쪽에 가까운지만 고르면 됩니다.</p>
+          <h2>28문항, 2분</h2>
+          <p class="sub" style="margin-bottom:16px">정해진 답은 없어요. 요즘 내가 어느 쪽에 가까운지만 고르면 돼요.</p>
           <button class="primary" id="mbtiStart">시작하기</button>
-          <p class="note">재미와 자기이해를 위한 간이 테스트예요. 공식 검사나 진단이 아닙니다.</p>
+          <p class="note">재미와 자기이해를 위한 간이 테스트예요. 공식 검사나 진단은 아니에요.</p>
         </div>
         <div class="panel" id="mbtiQuiz" hidden>
           <div class="qseg" id="qSeg"></div>
@@ -373,7 +373,7 @@
       <span style="white-space:nowrap"><a href="https://bok08150-sudo.github.io/fortune-lab/saju-elements-guide.html" style="color:var(--gold);text-decoration:none;border-bottom:1px dotted var(--line)">오행으로 보는 궁합</a></span>
     </div>
     절기(태양황경)로 월을 나누고, 일진은 60갑자 순환으로 계산해요. 표준시 기준이라 태어난 시각이 홀수 시 경계에 걸치면 시주가 달라질 수 있어요.<br>
-    재미로 보는 풀이입니다. 결정은 당신 몫이에요.
+    재미로 보는 풀이예요. 결정은 당신 몫이에요.
   </footer>
 </div>
 
@@ -538,7 +538,7 @@
     var now = new Date();
     var t = Saju.today(now, r);
     var mb = loadMbti();
-    var d = Deep.destiny(r, mb ? mb.code : null, now, (b.name || '').trim());
+    var d = Deep.destiny(r, mb ? mb.code : null, now, (b.name || '').trim(), mb ? mb.axes : null);
     var det = d.details;
     var z = Extra.zodiacOf(b.m, b.d);
     var dateKey = now.getFullYear() + '-' + (now.getMonth()+1) + '-' + now.getDate();
@@ -553,7 +553,7 @@
     var ohengNote = [];
     r.low.forEach(function(el){ ohengNote.push(Saju.EL_LACK[el]); });
     r.high.forEach(function(el){ ohengNote.push(Saju.EL_MANY[el]); });
-    if(!ohengNote.length) ohengNote.push('다섯 가지가 고르게 섞여 있어요. 하나를 억지로 채우기보다 리듬을 지키는 게 낫습니다.');
+    if(!ohengNote.length) ohengNote.push('다섯 가지가 고르게 섞여 있어요. 하나를 억지로 채우기보다 리듬을 지키는 게 나아요.');
 
     var sipRows = det.groupOrder.map(function(g){
       return { name: g + ' ' + { '비겁':'比劫','식상':'食傷','재성':'財星','관성':'官星','인성':'印星' }[g], count: det.groups[g], step: Deep.stepOf(det.groups[g]) };
@@ -566,6 +566,7 @@
       '<h2 class="oneline">' + d.line + '</h2>' +
       '<p class="sub">' + d.sub + '</p>' +
       d.paras.map(function(p){ return '<p class="para">' + p + '</p>'; }).join('') +
+      (d.bridge ? '<p class="para">' + d.bridge + '</p>' : '') +
       '</div>';
 
     /* 오늘 뽑아 둔 카드가 있으면 사주 옆에 같이 세운다 */
@@ -574,26 +575,25 @@
       var fCard = state.drawn[focusIdx];
       var fRev = !!state.reversed[focusIdx];
       var mrd = null;
-      try{ mrd = Deep.mergedReading(r, state.drawn, state.reversed, state.spread, mb ? mb.code : null, now, (b.name || '').trim(), birthSeed()); }catch(e3){}
-      var leadRest = mrd ? mrd.lead : '';
-      var leadDot = leadRest.indexOf('. ');
-      if(leadDot > 0) leadRest = leadRest.slice(leadDot + 2);
+      try{ mrd = Deep.mergedReading(r, state.drawn, state.reversed, state.spread, mb ? mb.code : null, now, (b.name || '').trim(), birthSeed(), mb ? mb.axes : null); }catch(e3){}
       html += '<div class="panel">' +
         '<p class="eyebrow">오늘 뽑은 카드와 겹쳐 보기</p>' +
         '<h2 class="oneline">' + fCard.name + ' · ' + (fRev ? '거꾸로' : '정방향') + '</h2>' +
         '<p class="sub">' + (fRev ? fCard.rev : fCard.up) + '</p>' +
-        (leadRest ? '<p class="para">' + leadRest + '</p>' : '') +
+        (mrd && mrd.lead ? '<p class="para">' + mrd.lead + '</p>' : '') +
         '<button class="primary" id="sajuToMerged">사주·타로 통합 해석 보기</button></div>';
     }
 
     html += '<div class="panel"><p class="eyebrow">올해 흐름</p>' +
       '<h2>' + d.yearTitle + '</h2>' +
       '<p class="para" style="margin-top:10px">' + d.yearBody + '</p>' +
+      '<p class="eyebrow" style="margin-top:18px">올해 돈 쪽</p>' +
+      '<p class="para">' + d.money + '</p>' +
       '<p class="note">' + d.yearNote + '</p></div>';
 
     html += '<div class="panel"><p class="eyebrow">다음 한 걸음</p>' +
       '<p class="sub" style="margin-bottom:14px">이 기질, 평소 꺼내 쓰는 모습으로도 한번 확인해 보면 재밌어요.</p>' +
-      '<button class="primary" id="toMbtiFromSaju">성격 유형으로 겹쳐 보기</button></div>';
+      '<button class="primary" id="toMbtiFromSaju">' + (mb ? '성격 검사 결과도 같이 보기' : '성격 검사하고 같이 보기') + '</button></div>';
 
     html += '<div class="panel"><p class="eyebrow">곁다리로 보는 것</p>' +
       '<h2 class="sym">' + z.sym + ' ' + z.name + '</h2>' +
@@ -611,7 +611,7 @@
           r.pillars.map(function(p){ return pillarHTML(p, p.label === '일'); }).join('') +
         '</div>' +
         '<p class="note">' + (b.unknownTime
-          ? '시각을 몰라 세 기둥으로 봤어요. 태어난 시간을 알면 시주까지 채워집니다.'
+          ? '시각을 몰라 세 기둥으로 봤어요. 태어난 시간을 알면 시주까지 채워져요.'
           : '표준시 기준으로 계산했어요.') +
           (r.monthTerm ? ' 태어난 달은 절기상 ' + r.monthTerm + ' 이후로 잡혔어요.' : '') + '</p>' +
         '<ul class="ladder">' +
@@ -797,7 +797,7 @@
 
     var box = $('#reading');
     box.innerHTML = '<p class="eyebrow">카드별 리딩</p>' +
-      '<p class="note" style="margin:0 0 12px">컵은 마음·관계, 소드는 생각·말, 완드는 일·움직임, 펜타클은 돈·현실을 말해요. 정방향은 그 흐름대로 가는 것, 거꾸로는 그 흐름이 막히거나 비틀린 것을 뜻해요.</p>' +
+      '<p class="note" style="margin:0 0 12px">마음과 관계는 컵, 생각과 말은 소드, 일과 움직임은 완드, 돈과 현실은 펜타클 카드로 읽어요. 똑바로 선 카드는 그 흐름이 그대로 가는 쪽, 뒤집힌 카드는 흐름이 막히거나 안쪽으로 도는 쪽으로 봐요.</p>' +
       '<ul class="lines">' + lines + '</ul>' +
       '<p class="closing">' + tr.summary + '</p>' +
       mergedBox +
@@ -855,7 +855,7 @@
         '<div class="panel"><p class="eyebrow">세 화면</p>' +
           '<ul class="tabs-intro">' +
             '<li><b>오늘</b>오늘 하루 어떻게 움직일지, 여섯 문단으로 알려 드려요.</li>' +
-            '<li><b>나의 운명</b>타고난 성향과 사람·일·돈·몸을 네 문단으로 봐요.</li>' +
+            '<li><b>나의 운명</b>타고난 성향과 사람·일·몸을 네 문단으로 봐요.</li>' +
             '<li><b>타로</b>카드를 뽑아 지금 내 상황을 한 장이나 세 장으로 읽어요.</li>' +
           '</ul>' +
         '</div>' +
@@ -890,7 +890,7 @@
       activeCards = [dc.card]; activeRevs = [dc.reversed];
     }
 
-    var st = Deep.todayStory(r, t, activeCards, activeRevs, state.spread, code, now, (b.name || '').trim(), birthSeed());
+    var st = Deep.todayStory(r, t, activeCards, activeRevs, state.spread, code, now, (b.name || '').trim(), birthSeed(), m ? m.axes : null);
     var life = Deep.synthLife(r, code);
 
     var html = '';
@@ -904,6 +904,7 @@
         '<p class="chipnote">' + (hasCustomDraw ? '타로 탭에서 뽑은 카드가 오늘 풀이에 들어갔어요.' : '오늘 날짜와 생년월일로 정해진 카드예요.') + '</p></div>' +
       '</div>' +
       st.paras.map(function(p){ return '<p class="para">' + p + '</p>'; }).join('') +
+      (st.bridge ? '<p class="para">' + st.bridge + '</p>' : '') +
       (st.chung ? '<span class="flag">오늘은 부딪히는 날이에요 — 큰 결정은 하루 미루세요</span>' : '') +
       '<div class="do-dont">' +
         '<div class="do"><b>오늘 할 일</b><ol>' + st.dos.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol></div>' +
@@ -937,7 +938,7 @@
   /* ---------- 성격 유형 ---------- */
   var mbti = { answers: [], step: 0 };
 
-  var AXIS_LABEL = { E: '에너지 방향', I: '에너지 방향', S: '정보 인식', N: '정보 인식', T: '판단 기준', F: '판단 기준', J: '생활 운영', P: '생활 운영' };
+  var AXIS_LABEL = { E: '사람 쪽으로 기우는 힘', I: '혼자 쪽으로 기우는 힘', S: '지금 보이는 것을 먼저', N: '앞으로 그려지는 것을 먼저', T: '따져서 정하는 쪽', F: '마음부터 보는 쪽', J: '미리 정해 두는 쪽', P: '그때그때 정하는 쪽' };
 
   function saveMbti(res){
     try{
@@ -952,7 +953,8 @@
     return Mbti.AXES.map(function(ax, i){
       var l = pairs[i][0], r = pairs[i][1];
       return { key: ax.key, label: ax.label, left: ax.left, right: ax.right, l: l, r: r,
-        pick: l >= r ? ax.left : ax.right, boundary: l === r };
+        pick: l >= r ? ax.left : ax.right,
+        boundary: (l + r === 7 && Math.abs(l - r) === 1) || (l === r && l + r > 0) };
     });
   }
 
@@ -1070,7 +1072,7 @@
       }
       html += '<button class="ghost" id="bridgeBtn">내 사주에서 겹쳐 보기</button>';
     } else {
-      html += '<p class="para">생년월일을 넣으면 같은 유형이도 결이 어떻게 다른지 볼 수 있어요. 30초면 돼요.</p>' +
+      html += '<p class="para">생년월일을 넣으면 같은 유형이어도 결이 어떻게 다른지 볼 수 있어요. 30초면 돼요.</p>' +
         '<button class="primary" id="bridgeBtn">사주 넣고 겹쳐 보기</button>';
     }
     html += '</div>';
@@ -1078,7 +1080,7 @@
     /* 6. 잘 맞는 / 부딪히는 */
     html += '<div class="panel"><p class="eyebrow">함께 있으면 편한 유형</p>' +
       '<div class="two"><div><b>잘 맞아요</b>' + t.fit + '</div><div><b>부딪혀요</b>' + t.hard + '</div></div>' +
-      '<p class="note">친구에게 보내서 서로 어떤지 봐도 재밌습니다.</p></div>';
+      '<p class="note">친구에게 보내서 서로 어떤지 봐도 재밌어요.</p></div>';
 
     /* 7. 공유 */
     html += '<div class="panel"><p class="eyebrow">보내기</p>' +
@@ -1087,13 +1089,13 @@
       '<button class="ghost" id="shareSys" hidden>다른 앱으로 보내기</button>' +
       '<p class="note" id="shareMsg"></p>' +
       '<p class="share-url">' + shareLink(res) + '</p>' +
-      '<p class="note" style="margin-top:8px">위 주소를 길게 눌러 복사해도 됩니다.</p></div>';
+      '<p class="note" style="margin-top:8px">위 주소를 길게 눌러 복사해도 돼요.</p></div>';
 
     /* 8. 다시 / 다음 */
     html += '<div class="panel">' +
       (res.shared ? '' : '<button class="primary" id="mbtiAgain">다시 해 보기</button>') +
       '<button class="ghost" id="nextTarot" style="margin-top:10px">이번엔 타로 한 장</button>' +
-      '<p class="note">성격 유형과 사주는 서로 다른 해석 체계예요. 이 결과는 재미를 위한 콘텐츠입니다.</p></div>';
+      '<p class="note">성격 유형과 사주는 서로 다른 해석 체계예요. 이 결과는 재미를 위한 콘텐츠예요.</p></div>';
 
     box.innerHTML = html;
 
@@ -1114,7 +1116,7 @@
       var msg = document.getElementById('shareMsg');
       msg.innerHTML = '아래 주소를 길게 눌러 복사해 주세요.<br><span style="user-select:all; word-break:break-all; color:var(--gold)">' + url + '</span>';
       copyText(url, function(ok){
-        if(ok){ msg.textContent = '링크를 복사했어요. 카톡에 붙여 넣으면 됩니다.'; }
+        if(ok){ msg.textContent = '링크를 복사했어요. 카톡에 붙여 넣으면 돼요.'; }
       });
     });
 
@@ -1140,7 +1142,7 @@
   }
 
   function startQuiz(){
-    mbti = { answers: [], step: 0, qs: Mbti.pickQuestions(4) };
+    mbti = { answers: [], step: 0, qs: Mbti.pickQuestions(7) };
     document.getElementById('mbtiResult').innerHTML = '';
     document.getElementById('mbtiIntro').hidden = true;
     document.getElementById('mbtiQuiz').hidden = false;
@@ -1156,6 +1158,16 @@
     mbti.step += 1;
     if(mbti.step >= qs.length){
       var res = Mbti.score(mbti.answers);
+      if(!mbti.extraDone && res.boundary.length){
+        var extra = [];
+        res.boundary.forEach(function(k){ extra = extra.concat(Mbti.extraQuestions(k, qs)); });
+        if(extra.length){
+          mbti.qs = qs.concat(extra);
+          mbti.extraDone = true;
+          renderQuestion();
+          return;
+        }
+      }
       res.saved = true;
       saveMbti(res);
       document.getElementById('mbtiQuiz').hidden = true;
