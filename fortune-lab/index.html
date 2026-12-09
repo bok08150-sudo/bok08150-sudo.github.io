@@ -229,9 +229,8 @@
   .axis{display:grid; grid-template-columns:16px 1fr 16px; align-items:center; gap:10px}
   .axis .ax-side{font-family:'Hahmlet',serif; font-size:13.5px; color:var(--muted); text-align:center}
   .axis .ax-side.on{color:var(--gold)}
-  .ax-track{position:relative; height:7px; border-radius:999px; background:var(--panel2)}
-  .ax-track i{position:absolute; top:50%; width:13px; height:13px; margin:-6.5px 0 0 -6.5px; border-radius:50%;
-    background:var(--gold); box-shadow:0 0 0 3px rgba(217,184,113,.16)}
+  .ax-track{position:relative; height:7px; border-radius:999px; background:var(--panel2); overflow:hidden}
+  .ax-track i{position:absolute; top:0; bottom:0; border-radius:999px; background:var(--gold)}
   .axcap{margin:6px 0 16px 26px; font-size:11.5px; color:var(--muted)}
   .two{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px}
   .two > div{padding:13px 14px; border-radius:12px; background:var(--panel2); font-size:13.5px; line-height:1.55}
@@ -1028,19 +1027,23 @@
       (res.saved ? '<span class="badge">결과 저장됨</span>' : '') +
       '</div>';
 
-    /* 2. 네 축의 강도 */
+    /* 2. 성향 비율 */
     if(hasBars){
-      html += '<div class="panel"><p class="eyebrow">네 축의 강도</p>';
+      html += '<div class="panel"><p class="eyebrow">성향 비율</p>';
       res.axes.forEach(function(a){
         var total = (a.l + a.r) || 1;
         var rp = Math.round(a.r / total * 100);
         var lp = 100 - rp;
+        var l10 = Math.round(lp / 10);
+        var r10 = 10 - l10;
+        var isLeft = a.pick === a.left;
+        var barStyle = isLeft ? ('left:0;width:' + lp + '%') : ('right:0;width:' + rp + '%');
         html += '<div class="axis">' +
-          '<span class="ax-side' + (a.pick === a.left ? ' on' : '') + '">' + a.left + '</span>' +
-          '<span class="ax-track"><i style="left:' + rp + '%"></i></span>' +
-          '<span class="ax-side' + (a.pick === a.right ? ' on' : '') + '">' + a.right + '</span>' +
+          '<span class="ax-side' + (isLeft ? ' on' : '') + '">' + a.left + '</span>' +
+          '<span class="ax-track"><i style="' + barStyle + '"></i></span>' +
+          '<span class="ax-side' + (!isLeft ? ' on' : '') + '">' + a.right + '</span>' +
           '</div>' +
-          '<p class="axcap">' + a.label + ' · <b>' + a.left + ' ' + lp + '%</b> : <b>' + a.right + ' ' + rp + '%</b>' + (a.boundary ? ' · 경계에 가까워요' : '') + '</p>';
+          '<p class="axcap">' + a.label + ' · <b>' + l10 + ' : ' + r10 + '</b>' + (a.boundary ? ' · 반반에 가까워요' : '') + '</p>';
       });
       html += '</div>';
     }
