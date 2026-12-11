@@ -1814,7 +1814,12 @@
 
     /* ① 타고난 바탕 한 문장 + 오늘 카드가 거는 자리 (인물 묘사는 화면에서 이 한 번) */
     var personaFirst = sentenceAt(SAY_PERSONA[r.dayMaster.k] || SAY_PERSONA['갑'], 0);
-    paras.push(who + personaFirst + ' 오늘 뽑힌 결은 그 바탕을 ' + (AREA_WORD[area] || '일') + ' 쪽으로 밀어 줘요.');
+    /* ①-1 영역을 부르는 한 문장 — 몸은 카드가 가리키는 쪽이 아니라 그 부담이 닿는 자리라,
+       카드의 분야(2문단)와 부딪혀 보이지 않게 '부담이 실리는 자리'로 말한다. */
+    var areaLine = (area === '몸')
+      ? ' 오늘 뽑힌 결은 그 바탕에 부담을 얹어서, 무게가 몸 쪽으로 실려요.'
+      : ' 오늘 뽑힌 결은 그 바탕을 ' + (AREA_WORD[area] || '일') + ' 쪽으로 밀어 줘요.';
+    paras.push(who + personaFirst + areaLine);
 
     /* ② 카드와 사주가 맞물리는 지점 — 카드 설명이 아니라 '어디에 손을 대야 하는지'만 */
     var seenEl = {};
