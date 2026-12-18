@@ -39,7 +39,7 @@
   @media (prefers-color-scheme: light){
     :root{
       --bg:#f6f1e6; --bg2:#efe7d6; --panel:#fffdf7; --panel2:#f8f1e2;
-      --ink:#221d33; --muted:#6d6683; --gold:#9a7a33; --gold-2:#7d6226;
+      --ink:#221d33; --muted:#6d6683; --gold:#7a5c1f; --gold-2:#7d6226;
       --line:rgba(154,122,51,.28); --good:#2f7a4f; --warn:#a8572a; --calm:#3a5b96;
     }
   }
@@ -81,12 +81,15 @@
   h1{font-family:'Hahmlet',serif; font-weight:600; font-size:27px; letter-spacing:.06em; margin:0}
   header .tag{margin:6px 0 0; font-size:13px; color:var(--muted); letter-spacing:.02em}
 
-  nav.tabs{display:flex; gap:6px; margin:20px 0 18px; padding:5px;
+  nav.tabs{position:relative; display:flex; gap:6px; margin:20px 0 18px; padding:5px;
     border:1px solid var(--line); border-radius:999px; background:var(--panel)}
-  nav.tabs button{flex:1; min-width:0; padding:9px 4px; border:0; border-radius:999px; background:transparent;
+  nav.tabs .seg-thumb{position:absolute; top:5px; bottom:5px; left:0; width:0; z-index:0; border-radius:999px;
+    background:var(--gold); pointer-events:none;
+    transition:transform .28s cubic-bezier(.2,.8,.2,1), width .28s cubic-bezier(.2,.8,.2,1)}
+  nav.tabs button{position:relative; z-index:1; flex:1; min-width:0; padding:9px 4px; border:0; border-radius:999px; background:transparent;
     color:var(--muted); font-family:inherit; font-size:13.5px; font-weight:600; letter-spacing:.01em; cursor:pointer;
-    transition:background .18s, color .18s}
-  nav.tabs button.on{background:var(--gold); color:#14101f}
+    transition:color .18s}
+  nav.tabs button.on{background:transparent; color:#14101f}
   @media (prefers-color-scheme: light){ nav.tabs button.on{color:#fffdf7} }
 
   section[hidden], [hidden]{display:none !important}
@@ -115,8 +118,16 @@
   }
   input:focus{outline:2px solid var(--gold); outline-offset:1px}
   .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
-  .chk{display:flex; align-items:center; gap:8px; margin:2px 0 16px; font-size:14px; color:var(--muted)}
-  .chk input{width:19px; height:19px; accent-color:var(--gold)}
+  .chk{display:flex; align-items:center; gap:10px; margin:2px 0 16px; font-size:14px; color:var(--muted); cursor:pointer}
+  .chk.switch{position:relative}
+  .chk.switch input{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}
+  .chk .track{position:relative; flex:0 0 42px; width:42px; height:24px; border-radius:999px; background:var(--panel2);
+    border:1px solid var(--line); transition:background .2s, border-color .2s}
+  .chk .track::after{content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%;
+    background:var(--muted); transition:transform .22s cubic-bezier(.2,.8,.2,1), background .2s}
+  .chk.switch input:checked + .track{background:var(--gold); border-color:var(--gold)}
+  .chk.switch input:checked + .track::after{transform:translateX(18px); background:#fffdf7}
+  .chk.switch input:focus-visible + .track{outline:2px solid var(--gold); outline-offset:2px}
   button.primary{width:100%; padding:15px; border:0; border-radius:14px; cursor:pointer;
     background:linear-gradient(180deg, var(--gold-2), var(--gold)); color:#171226;
     font-family:inherit; font-size:16px; font-weight:700; letter-spacing:.02em}
@@ -240,9 +251,12 @@
     font-size:11.5px; line-height:1.55; color:var(--muted); word-break:break-all;
     user-select:all; -webkit-user-select:all}
 
-  .subtabs{display:flex; gap:6px; margin:0 0 14px}
-  .subtabs button{flex:1; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--panel);
-    color:var(--muted); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer}
+  .subtabs{position:relative; display:flex; gap:6px; margin:0 0 14px}
+  .subtabs .sub-ind{position:absolute; bottom:5px; left:0; height:2px; width:0; border-radius:2px; background:var(--gold);
+    pointer-events:none; transition:transform .26s cubic-bezier(.2,.8,.2,1), width .26s cubic-bezier(.2,.8,.2,1)}
+  .subtabs button{position:relative; z-index:1; flex:1; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--panel);
+    color:var(--muted); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;
+    transition:color .18s, border-color .18s, background .18s}
   .subtabs button.on{border-color:var(--gold); color:var(--gold); background:rgba(217,184,113,.12)}
   .do-dont{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
   .do-dont > div{padding:13px 14px; border-radius:12px; background:var(--panel2); font-size:13.5px; line-height:1.65}
@@ -263,7 +277,100 @@
   footer{max-width:560px; margin:26px auto 0; padding:0 18px; color:var(--muted); font-size:12px; line-height:1.75; text-align:center}
   footer a{color:var(--gold); text-decoration:none; border-bottom:1px dotted var(--line)}
   .adslot{display:none}
+
+  /* ----- UI 모션 (36선별) ----- */
+  /* 첫 렌더 전 푸터가 위로 튀었다 내려가던 CLS 방지: 데이터가 그려진 뒤에 보여 준다 */
+  html:not(.app-ready) footer{display:none}
+  .hint{transition:color .15s}
+  .hint.err{color:var(--warn); font-weight:600}
+  input[aria-invalid="true"]{border-color:var(--warn)}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  .shake{animation:shake .38s cubic-bezier(.36,.07,.19,.97)}
+
+  /* 07 토스트 */
+  .toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); z-index:80;
+    transform:translate(-50%, 16px); opacity:0; pointer-events:none;
+    max-width:min(88vw, 360px); padding:11px 16px; border-radius:999px; text-align:center;
+    background:#1c1430; color:#f2ecdf; border:1px solid rgba(217,184,113,.55);
+    box-shadow:0 10px 26px rgba(0,0,0,.35); font-size:13.5px; line-height:1.45; font-weight:600;
+    transition:opacity .22s ease, transform .22s cubic-bezier(.2,.8,.2,1)}
+  .toast.show{opacity:1; transform:translate(-50%, 0)}
+
+  /* 15 체크 그리기 */
+  .done-mark{position:fixed; top:calc(12px + env(safe-area-inset-top)); left:50%; z-index:75;
+    width:max-content; max-width:calc(100vw - 28px);
+    display:flex; align-items:center; gap:8px; padding:8px 15px 8px 10px; border-radius:999px;
+    background:var(--panel); border:1px solid var(--gold); color:var(--ink); font-size:13px; font-weight:600;
+    box-shadow:0 8px 24px rgba(0,0,0,.24); opacity:0; transform:translateX(-50%);
+    animation:doneIn .25s ease forwards}
+  .done-mark.out{animation:doneOut .3s ease forwards}
+  .done-mark svg{width:26px; height:26px; flex:0 0 26px}
+  .done-mark circle,.done-mark path{fill:none; stroke:var(--gold); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
+  .done-mark circle{stroke-dasharray:76; stroke-dashoffset:76; animation:drawStroke .4s ease forwards}
+  .done-mark path{stroke-dasharray:24; stroke-dashoffset:24; animation:drawStroke .3s ease .36s forwards}
+  @keyframes drawStroke{to{stroke-dashoffset:0}}
+  @keyframes doneIn{to{opacity:1}}
+  @keyframes doneOut{to{opacity:0; transform:translate(-50%, -8px)}}
+
+  /* 33 스켈레톤 + 34 시머 + 36 타이핑 인디케이터 */
+  .skel{margin:0 0 14px; padding:20px 18px; border:1px solid var(--line); border-radius:var(--radius); background:var(--panel)}
+  .skel .sk-bar{display:block; height:12px; margin:0 0 12px; border-radius:6px;
+    background:linear-gradient(90deg, var(--panel2) 20%, color-mix(in srgb, var(--gold) 24%, var(--panel2)) 40%, var(--panel2) 60%);
+    background-size:300% 100%; animation:shimmer 1.25s linear infinite}
+  @keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+  .skel .typing-line{display:flex; align-items:center; gap:9px; margin-top:4px; color:var(--muted); font-size:13px}
+  .typing{display:inline-flex; align-items:flex-end; gap:4px; height:14px}
+  .typing i{display:block; width:6px; height:6px; border-radius:50%; background:var(--gold); animation:dotBounce 1s ease-in-out infinite}
+  .typing i:nth-child(2){animation-delay:.15s}
+  .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes dotBounce{0%,60%,100%{transform:translateY(0); opacity:.45}30%{transform:translateY(-5px); opacity:1}}
+
+  /* 30 버튼 로딩 + 31 스피너 */
+  button.primary{position:relative}
+  button.primary .spinner{display:inline-block; width:17px; height:17px; border-radius:50%; vertical-align:-3px; margin-right:6px;
+    border:2px solid color-mix(in srgb, currentColor 28%, transparent); border-top-color:currentColor; animation:spin .7s linear infinite}
+  button.primary.loading{opacity:.86; cursor:wait}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* 17 칩 선택 */
+  .chips button{transition:border-color .18s, color .18s, background .18s, transform .12s}
+  .chips button:active{transform:scale(.97)}
+  .chips button.on::before{content:"✓"; display:inline-block; margin-right:5px; animation:chipPop .24s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes chipPop{from{transform:scale(.4); opacity:0}to{transform:scale(1); opacity:1}}
+
+  /* 04 북마크 */
+  .panel.has-bm .eyebrow{padding-right:46px}
+  .bm-btn{position:absolute; top:13px; right:13px; width:38px; height:38px; padding:0; display:grid; place-items:center;
+    border:1px solid var(--line); border-radius:12px; background:var(--panel2); color:var(--muted); cursor:pointer;
+    transition:border-color .18s, color .18s, transform .14s}
+  .bm-btn svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round}
+  .bm-btn.on{color:var(--gold); border-color:var(--gold)}
+  .bm-btn.on svg{fill:var(--gold); animation:bmPop .32s cubic-bezier(.2,1.6,.4,1)}
+  .bm-btn:active{transform:scale(.94)}
+  @keyframes bmPop{0%{transform:translateY(-3px) scale(.85)}100%{transform:none}}
+
+  /* 절기 경계 안내 */
+  .term-warn{margin:12px 0 0; padding:11px 13px; border-radius:12px; border:1px solid var(--line); border-left:3px solid var(--warn);
+    background:var(--panel2); color:var(--ink); font-size:13.5px; line-height:1.62}
+  .term-warn b{color:var(--warn)}
+
+  /* 29 숫자 롤링 */
+  .roll{display:inline-block; font-variant-numeric:tabular-nums}
+  .roll.tick{animation:rollTick .16s ease}
+  @keyframes rollTick{from{transform:translateY(3px); opacity:.55}to{transform:none; opacity:1}}
+
+  /* 03 컨페티 */
+  .confetti-layer{position:fixed; inset:0; z-index:70; pointer-events:none; overflow:hidden}
+  .confetti-layer i{position:absolute; display:block; opacity:0; border-radius:2px;
+    animation:confetti var(--dur, 1.1s) cubic-bezier(.15,.6,.35,1) var(--delay, 0s) forwards}
+  @keyframes confetti{0%{opacity:1; transform:translate(0,0) rotate(0deg)}100%{opacity:0; transform:translate(var(--dx), var(--dy)) rotate(var(--rot))}}
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
+    html{scroll-behavior:auto}
+  }
 </style>
+<noscript><style>html:not(.app-ready) footer{display:block}</style></noscript>
 </head>
 <body>
 <div class="sky" aria-hidden="true"></div>
@@ -280,9 +387,10 @@
   </header>
 
   <nav class="tabs" role="tablist">
-    <button data-tab="today" class="on" role="tab">오늘</button>
-    <button data-tab="analysis" role="tab">나의 운명</button>
-    <button data-tab="tarot" role="tab">타로</button>
+    <span class="seg-thumb" aria-hidden="true"></span>
+    <button data-tab="today" class="on" role="tab" aria-selected="true">오늘</button>
+    <button data-tab="analysis" role="tab" aria-selected="false">나의 운명</button>
+    <button data-tab="tarot" role="tab" aria-selected="false">타로</button>
   </nav>
 
   <main>
@@ -292,6 +400,7 @@
 
     <section id="tab-analysis" hidden>
       <div class="subtabs" id="analysisSubtabs">
+        <span class="sub-ind" aria-hidden="true"></span>
         <button data-sub="saju" class="on">사주팔자</button>
         <button data-sub="mbti">MBTI</button>
       </div>
@@ -306,12 +415,11 @@
                    placeholder="예: 19840815" aria-describedby="fDateHint" required>
           </label>
           <p class="hint" id="fDateHint">숫자 여덟 자리만 치면 돼요. 1984년 8월 15일이면 <b>19840815</b></p>
-          <div class="row2">
-            <label class="field"><span>태어난 시각</span>
-              <input type="time" id="fTime" value="12:00">
-            </label>
-          </div>
-          <label class="chk"><input type="checkbox" id="fUnknown"> 태어난 시각을 몰라요</label>
+          <label class="field"><span>태어난 시각 (모르면 비워 두세요)</span>
+            <input type="time" id="fTime" value="">
+          </label>
+          <label class="chk switch"><input type="checkbox" id="fUnknown"><span class="track" aria-hidden="true"></span><span>태어난 시각을 몰라요</span></label>
+          <p class="hint" id="fTimeHint" style="margin-top:-8px">시각을 모르면 시주는 빼고 세 기둥으로 봐요. 태어난 날이 절기 경계일이면 시각에 따라 월·년 기둥이 달라질 수 있어요.</p>
           <label class="field"><span>혈액형 (선택 · 재미로만 봐요)</span>
             <select id="fBlood">
               <option value="">모름</option>
@@ -322,7 +430,7 @@
             </select>
           </label>
           <button type="submit" class="primary">사주 보기</button>
-          <p class="note">양력 기준이에요. 절기로 달을 나누고, 시각을 모르면 세 기둥으로 봐요.</p>
+          <p class="note">양력 기준이에요. 절기(태양황경)로 달을 나누고, 시각을 모르면 시주는 비워 둔 채 세 기둥으로 봐요.</p>
         </form>
         <div id="sajuResult"></div>
       </div>
@@ -336,7 +444,7 @@
         </div>
         <div class="panel" id="mbtiQuiz" hidden>
           <div class="qseg" id="qSeg"></div>
-          <p class="eyebrow" id="qAxis"></p>
+          <p class="eyebrow" id="qAxis" aria-live="polite"></p>
           <h2 id="qText" style="font-size:20px; line-height:1.45"></h2>
           <div class="qopts">
             <button class="qopt" id="qA"></button>
@@ -377,6 +485,8 @@
   </footer>
 </div>
 
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <script src="saju.js"></script>
 <script src="tarot.js"></script>
 <script src="tarot-art.js"></script>
@@ -390,6 +500,136 @@
   var $ = function(s){ return document.querySelector(s); };
   var state = { birth:null, spread:'flow', drawn:[], flipped:[], reversed:[] };
   var EL_HAN = { '목':'木', '화':'火', '토':'土', '금':'金', '수':'水' };
+
+  /* ---------- 모션 도우미 (순수 CSS/JS · 외부 라이브러리 없음) ---------- */
+  var REDUCE = false;
+  try{ REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+
+  /* 07 토스트 */
+  var toastTimer = null;
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2300);
+  }
+
+  /* 30 버튼 로딩 + 31 스피너 */
+  function setLoading(btn, on, label){
+    if(!btn) return;
+    if(on){
+      if(!btn.getAttribute('data-orig')) btn.setAttribute('data-orig', btn.innerHTML);
+      btn.classList.add('loading');
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>' + (label || '');
+    } else {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      var orig = btn.getAttribute('data-orig');
+      if(orig !== null){ btn.innerHTML = orig; btn.removeAttribute('data-orig'); }
+    }
+  }
+
+  /* 03 컨페티 */
+  function confetti(){
+    if(REDUCE) return;
+    var layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    var colors = ['#d9b871', '#f0d9a8', '#9fb8e6', '#8fd6a8', '#e9a97f', '#c9a0e8'];
+    for(var i = 0; i < 22; i++){
+      var p = document.createElement('i');
+      p.style.left = (48 + Math.random() * 4) + '%';
+      p.style.top = '38%';
+      p.style.background = colors[i % colors.length];
+      p.style.width = Math.round(5 + Math.random() * 5) + 'px';
+      p.style.height = Math.round(8 + Math.random() * 7) + 'px';
+      p.style.setProperty('--dx', Math.round((Math.random() - 0.5) * 300) + 'px');
+      p.style.setProperty('--dy', Math.round(-50 + Math.random() * 230) + 'px');
+      p.style.setProperty('--rot', Math.round(Math.random() * 540 - 270) + 'deg');
+      p.style.setProperty('--dur', (0.9 + Math.random() * 0.5).toFixed(2) + 's');
+      p.style.setProperty('--delay', (Math.random() * 0.12).toFixed(2) + 's');
+      layer.appendChild(p);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function(){ if(layer.parentNode) layer.remove(); }, 1900);
+  }
+
+  /* 15 체크 그리기 */
+  var doneTimer = null;
+  function playDone(msg, opts){
+    if(REDUCE){ if(msg) showToast(msg); return; }
+    var old = document.getElementById('doneMark');
+    if(old) old.remove();
+    clearTimeout(doneTimer);
+    var el = document.createElement('div');
+    el.id = 'doneMark';
+    el.className = 'done-mark';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12"/><path d="M9.5 15.4l3.7 3.7 7.5-8.2"/></svg><span>' + msg + '</span>';
+    document.body.appendChild(el);
+    doneTimer = setTimeout(function(){
+      if(!el.parentNode) return;
+      el.classList.add('out');
+      setTimeout(function(){ if(el.parentNode) el.remove(); }, 320);
+    }, 1500);
+    if(opts && opts.confetti) confetti();
+  }
+
+  /* 29 숫자 롤링 */
+  function rollNumbers(root){
+    var els = (root || document).querySelectorAll('.roll[data-to]');
+    els.forEach(function(el){
+      var to = parseInt(el.getAttribute('data-to'), 10) || 0;
+      if(REDUCE || to <= 0){ el.textContent = to; return; }
+      var t0 = null, dur = 520;
+      function step(ts){
+        if(t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        var e = 1 - Math.pow(1 - p, 3);
+        var v = Math.round(to * e);
+        if(el.textContent !== String(v)){
+          el.textContent = v;
+          el.classList.remove('tick');
+          void el.offsetWidth;
+          el.classList.add('tick');
+        }
+        if(p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* 19 세그먼트 · 20 탭 인디케이터 — 활성 탭으로 표시를 미끄러뜨린다 */
+  function syncIndicators(){
+    var nav = document.querySelector('nav.tabs');
+    if(nav){
+      var thumb = nav.querySelector('.seg-thumb'), on = nav.querySelector('button.on');
+      if(thumb && on){
+        var nr = nav.getBoundingClientRect(), br = on.getBoundingClientRect();
+        if(br.width > 0){
+          thumb.style.width = br.width + 'px';
+          thumb.style.transform = 'translateX(' + (br.left - nr.left - nav.clientLeft) + 'px)';
+        }
+      }
+    }
+    var sub = document.getElementById('analysisSubtabs');
+    if(sub){
+      var ind = sub.querySelector('.sub-ind'), son = sub.querySelector('button.on');
+      if(ind && son){
+        var sr = sub.getBoundingClientRect(), sbr = son.getBoundingClientRect();
+        if(sbr.width > 0){
+          ind.style.width = Math.max(0, sbr.width - 24) + 'px';
+          ind.style.transform = 'translateX(' + (sbr.left - sr.left + 12) + 'px)';
+        }
+      }
+    }
+  }
+  window.addEventListener('resize', function(){ syncIndicators(); });
 
   /* ---------- 저장 ---------- */
   function loadBirth(){
@@ -419,6 +659,7 @@
     document.querySelectorAll('#analysisSubtabs button').forEach(function(b){
       b.classList.toggle('on', b.getAttribute('data-sub') === sub);
     });
+    syncIndicators();
   }
   function showTab(name){
     var scrollSel = null;
@@ -430,8 +671,11 @@
       if(sec) sec.hidden = (t !== name);
     });
     document.querySelectorAll('nav.tabs button').forEach(function(b){
-      b.classList.toggle('on', b.getAttribute('data-tab') === name);
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    syncIndicators();
     if(name === 'today') renderTodayStory();
     if(scrollSel) ensureReading();
     var target = scrollSel ? document.querySelector(scrollSel) : null;
@@ -465,12 +709,14 @@
     var el = $('#fDate'), hint = $('#fDateHint');
     if(!el || !hint) return;
     var raw = String(el.value || '').replace(/[^0-9]/g, '');
-    if(!raw){ hint.innerHTML = '숫자 여덟 자리만 치면 돼요. 1984년 8월 15일이면 <b>19840815</b>'; return; }
-    if(raw.length < 8){ hint.innerHTML = (8 - raw.length) + '자리 남았어요.'; return; }
+    if(!raw){ hint.innerHTML = '숫자 여덟 자리만 치면 돼요. 1984년 8월 15일이면 <b>19840815</b>'; hint.classList.remove('err'); el.removeAttribute('aria-invalid'); return; }
+    if(raw.length < 8){ hint.innerHTML = (8 - raw.length) + '자리 남았어요.'; hint.classList.remove('err'); el.removeAttribute('aria-invalid'); return; }
     var p = parseDateText(raw);
     hint.innerHTML = p
       ? '<b>' + p.y + '년 ' + p.m + '월 ' + p.d + '일</b> (양력)'
       : '날짜를 다시 확인해 주세요. 예: 19840815';
+    hint.classList.toggle('err', !p);
+    if(p) el.removeAttribute('aria-invalid'); else el.setAttribute('aria-invalid', 'true');
   }
 
   function getBirthFromForm(){
@@ -480,15 +726,25 @@
       if(el && el.focus) el.focus();
       if(window.navigator && navigator.vibrate) try{ navigator.vibrate(30); }catch(e){}
       updateDateHint();
+      /* 12 흔들기 — 잘못된 날짜 칸을 좌우로 짧게 흔든다 */
+      var wrap = el && el.closest ? el.closest('label.field') : null;
+      if(wrap && !REDUCE){
+        wrap.classList.remove('shake');
+        void wrap.offsetWidth;
+        wrap.classList.add('shake');
+        setTimeout(function(){ wrap.classList.remove('shake'); }, 430);
+      }
       return null;
     }
     var unknown = $('#fUnknown').checked;
-    var tv = $('#fTime').value || '12:00';
-    var tp = tv.split(':');
+    var tv = $('#fTime').value || '';
+    /* 비워 두었으면 시각을 모르는 것으로 본다 — 12:00이 기본값처럼 들어가 오시(午時)로 계산되는 걸 막는다 */
+    if(!tv){ unknown = true; $('#fUnknown').checked = true; $('#fTime').disabled = true; }
+    var tp = (tv || '12:00').split(':');
     return {
       name: $('#fName').value.trim(),
       y: p.y, m: p.m, d: p.d,
-      hour: parseInt(tp[0],10), minute: parseInt(tp[1],10),
+      hour: unknown ? 12 : parseInt(tp[0],10), minute: unknown ? 0 : parseInt(tp[1],10),
       unknownTime: unknown,
       blood: $('#fBlood') ? $('#fBlood').value : ''
     };
@@ -498,7 +754,7 @@
     if(!b) return;
     $('#fName').value = b.name || '';
     $('#fDate').value = '' + b.y + pad(b.m) + pad(b.d);
-    $('#fTime').value = pad(b.hour||12) + ':' + pad(b.minute||0);
+    $('#fTime').value = b.unknownTime ? '' : (pad(b.hour == null ? 12 : b.hour) + ':' + pad(b.minute||0));
     $('#fUnknown').checked = !!b.unknownTime;
     if($('#fTime')) $('#fTime').disabled = !!b.unknownTime;
     if($('#fBlood')) $('#fBlood').value = b.blood || '';
@@ -525,6 +781,36 @@
         '<span class="bar"><i style="width:' + Math.max(4, Math.round(x.count / maxC * 100)) + '%"></i></span>' +
         '<span class="num">' + x.step + '</span></div>';
     }).join('') + '</div>';
+  }
+
+  /* 04 북마크 — 오늘·이 생년월일 풀이를 브라우저에 보관 */
+  function bmSvg(){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-3.8-6 3.8z"/></svg>'; }
+  function saveBookKey(){
+    var b = state.birth;
+    if(!b) return '';
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + '|' +
+      b.y + pad(b.m) + pad(b.d) + '|' + (b.unknownTime ? 'u' : pad(b.hour) + pad(b.minute||0));
+  }
+  function loadSavedMap(){
+    try{ return JSON.parse(localStorage.getItem('fortune_saved_v1') || '{}') || {}; }catch(e){ return {}; }
+  }
+
+  /* 절기 경계 안내 — 시각 미상일 때 정오 기준 판정이 흔들릴 수 있음을 알린다 */
+  function termWarnHTML(r, b){
+    if(r && r.boundaryTerm){
+      var bt = r.boundaryTerm;
+      var hh = pad(bt.kst.hour) + ':' + pad(bt.kst.minute);
+      var which = bt.deg === 315 ? '연주와 월주' : '월주';
+      return '<p class="term-warn"><b>절기 경계일이에요.</b> 태어난 날(' + b.m + '월 ' + b.d + '일)은 절기 ' + bt.name + '(계산 시각 ' + hh + ', 공식 발표와 몇 분 차이 날 수 있어요)이 있는 날이에요. 시각을 몰라 낮 12시를 기준으로 ' + (bt.after ? bt.name + ' 이후' : bt.name + ' 이전') + '로 봤는데, 실제 태어난 시각이 ' + bt.name + (bt.after ? ' 전' : ' 후') + '이라면 ' + which + '가 달라져요. 출생기록의 시각을 확인해 보세요.</p>';
+    }
+    if(r && r.termProximity){
+      var tp = r.termProximity;
+      var th = pad(tp.kst.hour) + ':' + pad(tp.kst.minute);
+      var w2 = tp.deg === 315 ? '연주와 월주' : '월주';
+      return '<p class="term-warn"><b>절기 시각과 가까워요.</b> 태어난 시각이 절기 ' + tp.name + '(' + th + ' 기준)과 30분 안쪽이라, 절기 시각 계산 오차(몇 분)에 따라 ' + w2 + '가 달라질 수 있어요. 출생기록 시각을 한 번 더 확인해 보세요.</p>';
+    }
+    return '';
   }
 
   function renderSaju(){
@@ -560,13 +846,17 @@
     });
 
     var html = '';
+    var bmKey = saveBookKey();
+    var isSaved = !!loadSavedMap()[bmKey];
 
-    html += '<div class="panel">' +
+    html += '<div class="panel has-bm" style="position:relative">' +
+      '<button type="button" class="bm-btn' + (isSaved ? ' on' : '') + '" id="sajuBookmark" aria-pressed="' + (isSaved ? 'true' : 'false') + '" aria-label="이 풀이 저장하기" title="이 풀이 저장하기">' + bmSvg() + '</button>' +
       '<p class="eyebrow">' + (b.name ? b.name + ' 님의 운명' : '나의 운명') + '</p>' +
       '<h2 class="oneline">' + d.line + '</h2>' +
       '<p class="sub">' + d.sub + '</p>' +
       d.paras.map(function(p){ return '<p class="para">' + p + '</p>'; }).join('') +
       (d.bridge ? '<p class="para">' + d.bridge + '</p>' : '') +
+      termWarnHTML(r, b) +
       '</div>';
 
     /* 오늘 뽑아 둔 카드가 있으면 사주 옆에 같이 세운다 */
@@ -611,7 +901,7 @@
           r.pillars.map(function(p){ return pillarHTML(p, p.label === '일'); }).join('') +
         '</div>' +
         '<p class="note">' + (b.unknownTime
-          ? '시각을 몰라 세 기둥으로 봤어요. 태어난 시간을 알면 시주까지 채워져요.'
+          ? '시각을 몰라 시주는 비우고 세 기둥(년·월·일)으로 봤어요. 태어난 시간을 알면 시주까지 채워져요.' + (r.boundaryTerm ? ' 절기 경계일이라 시각에 따라 월·년 기둥이 달라질 수 있어요.' : '')
           : '표준시 기준으로 계산했어요.') +
           (r.monthTerm ? ' 태어난 달은 절기상 ' + r.monthTerm + ' 이후로 잡혔어요.' : '') + '</p>' +
         '<ul class="ladder">' +
@@ -623,27 +913,72 @@
             '<span style="display:block; margin-top:8px">' + det.sipNote + '</span></li>' +
           '<li><b>올해</b> — ' + det.yearDetail + (det.sameSs ? ' (두 겹)' : '') + '</li>' +
           '<li><b>오늘</b> — ' + t.hanja + ' · 내게는 ' + t.relation + ' — ' + t.relationMean + '</li>' +
-          '<li><b>계산 기준</b> — 절기(태양황경)로 달을 나누고 표준시를 써요. 지지는 본기 오행의 음양으로 계산해요.</li>' +
+          '<li><b>계산 기준</b> — 절기(태양황경)로 달을 나누고 표준시를 써요. 시각을 모르면 시주는 계산하지 않고, 절기 경계 판단에만 낮 12시를 기준값으로 써요.</li>' +
         '</ul>' +
     '</details></div>';
 
     box.innerHTML = html;
+    var bm = document.getElementById('sajuBookmark');
+    if(bm) bm.addEventListener('click', function(){
+      var map = loadSavedMap();
+      var on = !map[bmKey];
+      if(on) map[bmKey] = { at: Date.now(), line: d.line };
+      else delete map[bmKey];
+      try{ localStorage.setItem('fortune_saved_v1', JSON.stringify(map)); }catch(e){}
+      bm.classList.toggle('on', on);
+      bm.setAttribute('aria-pressed', on ? 'true' : 'false');
+      showToast(on ? '이 풀이를 저장했어요' : '저장을 풀었어요');
+    });
     var toM = document.getElementById('toMbtiFromSaju');
     if(toM) toM.addEventListener('click', function(){ showTab('mbti'); });
     var toMerge = document.getElementById('sajuToMerged');
     if(toMerge) toMerge.addEventListener('click', function(){ showTab('synth'); });
   }
 
+  /* 33 스켈레톤 + 34 시머 + 36 타이핑 인디케이터 */
+  function skeletonHTML(){
+    return '<div class="skel" role="status" aria-live="polite">' +
+        '<span class="sk-bar" style="width:34%;height:11px"></span>' +
+        '<span class="sk-bar" style="width:86%;height:21px"></span>' +
+        '<span class="sk-bar" style="width:97%"></span>' +
+        '<span class="sk-bar" style="width:92%"></span>' +
+        '<span class="sk-bar" style="width:74%;margin-bottom:4px"></span>' +
+        '<div class="typing-line"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>풀이를 쓰고 있어요</div>' +
+      '</div>' +
+      '<div class="skel" aria-hidden="true">' +
+        '<span class="sk-bar" style="width:28%;height:11px"></span>' +
+        '<span class="sk-bar" style="width:64%;height:19px"></span>' +
+        '<span class="sk-bar" style="width:94%"></span>' +
+        '<span class="sk-bar" style="width:82%;margin-bottom:0"></span>' +
+      '</div>';
+  }
+
+  var sajuTimer = null;
   $('#birthForm').addEventListener('submit', function(e){
     e.preventDefault();
     var b = getBirthFromForm();
     if(!b) return;
     state.birth = b;
     saveBirth(b);
-    renderSaju();
-    renderTodayStory();
-    var res = $('#sajuResult');
-    if(res && res.scrollIntoView) res.scrollIntoView({behavior:'smooth', block:'start'});
+    var btn = e.target.querySelector('button[type="submit"]');
+    var box = $('#sajuResult');
+    if(box) box.scrollIntoView({behavior:'smooth', block:'start'});
+    if(REDUCE){
+      renderSaju();
+      renderTodayStory();
+      return;
+    }
+    clearTimeout(sajuTimer);
+    setLoading(btn, true, '풀이를 쓰는 중');
+    if(box) box.innerHTML = skeletonHTML();
+    sajuTimer = setTimeout(function(){
+      setLoading(btn, false);
+      renderSaju();
+      renderTodayStory();
+      var res = $('#sajuResult');
+      if(res && res.scrollIntoView) res.scrollIntoView({behavior:'smooth', block:'start'});
+      playDone('사주 풀이가 나왔어요', { confetti: true });
+    }, 520);
   });
 
   /* 생년월일 입력 돕기 — 숫자만 치면 바로 날짜로 보여 준다 */
@@ -746,7 +1081,7 @@
     saveDraw();
     var el = document.querySelector('#deckRow .tcard[data-i="' + i + '"]');
     if(el){ el.classList.add('flipped'); el.classList.remove('hint'); }
-    if(state.flipped.every(Boolean)) showReading();
+    if(state.flipped.every(Boolean)) showReading(true);
     else $('#deckHint').textContent = '남은 카드를 눌러 주세요.';
     renderTodayStory();
     if(state.birth) renderSaju();
@@ -759,7 +1094,7 @@
     return true;
   }
 
-  function showReading(){
+  function showReading(animate){
     var rr = null;
     if(state.birth){ try{ rr = Saju.calculate(state.birth); }catch(e){} }
     var tr = Deep.tarotReading(state.drawn, state.reversed, state.spread, rr, birthSeed());
@@ -815,9 +1150,21 @@
     $('#deckHint').textContent = '다시 보고 싶으면 위쪽에서 섞어요.';
     var again = document.getElementById('againBtn');
     if(again) again.addEventListener('click', draw);
+    if(animate) playDone('카드를 다 펼쳤어요', { confetti: true });
   }
 
-  $('#drawBtn').addEventListener('click', draw);
+  /* 30 버튼 로딩 — 섞는 동안 스피너로 두 번 누르기를 막는다 */
+  function drawWithMotion(btn){
+    if(btn && btn.disabled) return;
+    if(REDUCE){ draw(); return; }
+    setLoading(btn, true);
+    setTimeout(function(){
+      draw();
+      setLoading(btn, false);
+    }, 300);
+  }
+
+  $('#drawBtn').addEventListener('click', function(){ drawWithMotion(this); });
   document.querySelectorAll('#spreadChips button').forEach(function(b){
     b.addEventListener('click', function(){
       document.querySelectorAll('#spreadChips button').forEach(function(x){ x.classList.remove('on'); });
@@ -1006,7 +1353,7 @@
     } else { done(fallback()); }
   }
 
-  function renderMbtiResult(res){
+  function renderMbtiResult(res, animate){
     var t = Mbti.TYPES[res.code];
     var box = document.getElementById('mbtiResult');
     if(!t){ box.innerHTML = ''; return; }
@@ -1045,7 +1392,7 @@
           '<span class="ax-track"><i style="' + barStyle + '"></i></span>' +
           '<span class="ax-side' + (!isLeft ? ' on' : '') + '">' + a.right + '</span>' +
           '</div>' +
-          '<p class="axcap">' + a.label + ' · <b>' + l10 + ' : ' + r10 + '</b>' + (a.boundary ? ' · 반반에 가까워요' : '') + '</p>';
+          '<p class="axcap">' + a.label + ' · <b><span class="roll" data-to="' + l10 + '">' + (animate && !REDUCE ? 0 : l10) + '</span> : <span class="roll" data-to="' + r10 + '">' + (animate && !REDUCE ? 0 : r10) + '</span></b>' + (a.boundary ? ' · 반반에 가까워요' : '') + '</p>';
       });
       html += '</div>';
     }
@@ -1098,6 +1445,7 @@
       '<p class="note">성격 유형과 사주는 서로 다른 해석 체계예요. 이 결과는 재미를 위한 콘텐츠예요.</p></div>';
 
     box.innerHTML = html;
+    if(animate) rollNumbers(box);
 
     var mine = document.getElementById('mbtiMine');
     if(mine) mine.addEventListener('click', startQuiz);
@@ -1116,7 +1464,8 @@
       var msg = document.getElementById('shareMsg');
       msg.innerHTML = '아래 주소를 길게 눌러 복사해 주세요.<br><span style="user-select:all; word-break:break-all; color:var(--gold)">' + url + '</span>';
       copyText(url, function(ok){
-        if(ok){ msg.textContent = '링크를 복사했어요. 카톡에 붙여 넣으면 돼요.'; }
+        if(ok){ msg.textContent = '링크를 복사했어요. 카톡에 붙여 넣으면 돼요.'; showToast('링크를 복사했어요'); }
+        else showToast('주소를 길게 눌러 복사해 주세요');
       });
     });
 
@@ -1134,7 +1483,7 @@
     var seg = '';
     for(var k = 0; k < qs.length; k++){ seg += '<i class="' + (k <= i ? 'on' : '') + '"></i>'; }
     document.getElementById('qSeg').innerHTML = seg;
-    document.getElementById('qAxis').textContent = AXIS_LABEL[q.a.l] || '';
+    document.getElementById('qAxis').textContent = ((AXIS_LABEL[q.a.l] || '') + ' · ' + (i + 1) + ' / ' + qs.length).replace(/^ · /, '');
     document.getElementById('qText').textContent = q.q;
     document.getElementById('qA').textContent = q.a.t;
     document.getElementById('qB').textContent = q.b.t;
@@ -1171,10 +1520,11 @@
       res.saved = true;
       saveMbti(res);
       document.getElementById('mbtiQuiz').hidden = true;
-      renderMbtiResult(res);
+      renderMbtiResult(res, true);
       renderSaju();
       renderTodayStory();
       window.scrollTo({top:0, behavior:'smooth'});
+      playDone('성격 유형 결과가 나왔어요', { confetti: true });
     } else {
       renderQuestion();
     }
@@ -1220,6 +1570,9 @@
   renderTodayStory();
   if(sharedRes) showTab('mbti');
   else showTab('today');
+  syncIndicators();
+  requestAnimationFrame(syncIndicators);
+  document.documentElement.classList.add('app-ready');
 })();
 </script>
 </body>

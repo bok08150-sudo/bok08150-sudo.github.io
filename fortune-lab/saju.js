@@ -62,6 +62,11 @@
     return t.getUTCFullYear();
   }
 
+  function kstParts(jd) {
+    var t = new Date((jd - 2440587.5) * 86400000 + 9 * 3600000);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), hour: t.getUTCHours(), minute: t.getUTCMinutes() };
+  }
+
   function jdFromKST(y, m, d, hour, minute) {
     var day = jdn(y, m, d) - 0.5; // 0h UT 기준
     return day + (hour - 9) / 24 + (minute || 0) / 1440;
@@ -211,6 +216,31 @@
 
     // 연주 — 입춘 기준 (출생 시점 이전의 마지막 입춘이 속한 해)
     var terms = allTermsAround(y);
+
+    /* 절기 경계 안내용 판정
+       - 시각 미상: 태어난 날짜 하루 안(±30분 여유)에 절기가 있으면, 낮 12시 기준 판정이
+         실제 출생 시각에 따라 뒤집힐 수 있다.
+       - 시각 입력: 절기 시각과 30분 안쪽이면 황경 계산 오차(몇 분)로 기둥이 달라질 수 있다. */
+    var TERM_MARGIN_DAY = 30 / 1440;
+    var dayStartJD = jdFromKST(y, m, d, 0, 0);
+    var boundaryRaw = null, proximityRaw = null;
+    for (var ti = 0; ti < terms.length; ti++) {
+      var tt = terms[ti];
+      if (!hasTime && tt.jd >= dayStartJD - TERM_MARGIN_DAY && tt.jd <= dayStartJD + 1 + TERM_MARGIN_DAY) {
+        if (!boundaryRaw || Math.abs(tt.jd - birthJD) < Math.abs(boundaryRaw.jd - birthJD)) boundaryRaw = tt;
+      }
+      if (hasTime && Math.abs(tt.jd - birthJD) <= TERM_MARGIN_DAY) proximityRaw = tt;
+    }
+    var boundaryTerm = boundaryRaw ? {
+      name: boundaryRaw.name, deg: boundaryRaw.deg, branch: boundaryRaw.branch,
+      kst: kstParts(boundaryRaw.jd), after: birthJD >= boundaryRaw.jd,
+      minutes: Math.round((birthJD - boundaryRaw.jd) * 1440)
+    } : null;
+    var termProximity = proximityRaw ? {
+      name: proximityRaw.name, deg: proximityRaw.deg, branch: proximityRaw.branch,
+      kst: kstParts(proximityRaw.jd), minutes: Math.round((birthJD - proximityRaw.jd) * 1440)
+    } : null;
+
     var lichun = null;
     for (var i = 0; i < terms.length; i++) {
       if (terms[i].deg === 315 && terms[i].jd <= birthJD) lichun = terms[i];
@@ -280,7 +310,9 @@
       hasTime: hasTime,
       dayBranch: dayBranch,
       dayStem: dayStem,
-      monthTerm: lastTerm ? lastTerm.name : null
+      monthTerm: lastTerm ? lastTerm.name : null,
+      boundaryTerm: boundaryTerm,
+      termProximity: termProximity
     };
   }
 

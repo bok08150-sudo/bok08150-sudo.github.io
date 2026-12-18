@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://bok08150-sudo.github.io/fortune-lab/og-image.png">
 <style>
   :root{--bg:#0b0a14;--bg2:#191228;--panel:#151026;--panel2:#1d1733;--ink:#f2ecdf;--muted:#a49cbb;--gold:#d9b871;--gold-2:#f0d9a8;--line:rgba(217,184,113,.26)}
-  @media (prefers-color-scheme: light){:root{--bg:#f6f1e6;--bg2:#efe7d6;--panel:#fffdf7;--panel2:#f8f1e2;--ink:#221d33;--muted:#6d6683;--gold:#9a7a33;--gold-2:#7d6226;--line:rgba(154,122,51,.28)}}
+  @media (prefers-color-scheme: light){:root{--bg:#f6f1e6;--bg2:#efe7d6;--panel:#fffdf7;--panel2:#f8f1e2;--ink:#221d33;--muted:#6d6683;--gold:#7a5c1f;--gold-2:#7d6226;--line:rgba(154,122,51,.28)}}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,sans-serif;
     font-size:16px;line-height:1.75;letter-spacing:-0.01em;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
@@ -45,9 +45,18 @@
     background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#171226;font-weight:700;font-size:15.5px}
   @media (prefers-color-scheme: light){.cta{color:#fffdf7}}
   footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.8}
+  /* 24 스크롤 진행 바 — 글을 읽어 내려간 만큼 위쪽 막대가 차오른다 */
+  .sprog{display:none}
+  @supports (animation-timeline: scroll()){
+    .sprog{display:block;position:fixed;top:0;left:0;right:0;height:3px;z-index:30;transform-origin:0 50%;transform:scaleX(0);
+      background:linear-gradient(90deg,var(--gold),var(--gold-2));animation:sprog linear both;animation-timeline:scroll(root)}
+  }
+  @keyframes sprog{to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion: reduce){.sprog{display:none}}
 </style>
 </head>
 <body>
+<div class="sprog" aria-hidden="true"></div>
 <div class="sky" aria-hidden="true"></div>
 <div class="wrap">
   <a class="back" href="index.html">← 운명연구소</a>
