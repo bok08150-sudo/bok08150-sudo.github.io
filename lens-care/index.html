@@ -513,7 +513,8 @@
 
   /* ---------- 결과 렌더 (원인 → 관찰 → 관리 3단계 → 추천 카드 → 대안) ---------- */
   function render(key) {
-    var d = DX[key];
+    // 프로토타입 상속 키(constructor·toString 등)는 own property 검사로 차단
+    var d = Object.prototype.hasOwnProperty.call(DX, key) ? DX[key] : null;
     if (!d || !resultEl) return;
 
     var coreHtml = link(d.core, "dx-buy", CART + "<span>" + d.core.cta + "</span>");
@@ -583,7 +584,8 @@
   function keyFromUrl() {
     var m = /[?&]s=([a-z]+)/.exec(window.location.search || "");
     var k = m ? m[1] : "";
-    return DX[k] ? k : "fog";
+    // DX[k]만 보면 DX.constructor 같은 프로토타입 키가 truthy로 통과해 결과가 비므로 own property만 허용
+    return Object.prototype.hasOwnProperty.call(DX, k) ? k : "fog";
   }
   function setUrl(key) {
     if (!window.history || !history.replaceState) return;
