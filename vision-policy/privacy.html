@@ -111,7 +111,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-betw
 <h3>Camera (glasses)</h3>
 <ul>
   <li>With your permission (granted in the Meta AI app), the app receives video frames from the glasses camera through the Meta Wearables Device Access Toolkit.</li>
-  <li>The newest frame is converted to JPEG on the phone. While a conversation is active, the app sends at most one frame per second to the Gemini API.</li>
+  <li>The newest frame is converted to JPEG on the phone (up to 720×1280, JPEG quality 88). While a conversation is active, the app sends one new frame about every 700 ms (about 1.4 frames per second) to the Gemini API.</li>
   <li>The app keeps only the newest frame in temporary memory for preview and sending. It is cleared when the conversation ends. No photo or video is saved on the phone or on any server.</li>
 </ul>
 <h3>Microphone</h3>
@@ -243,7 +243,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-betw
 <h3>카메라(안경)</h3>
 <ul>
   <li>사용자가 메타 AI 앱에서 허용한 경우, 앱은 Meta Wearables Device Access Toolkit을 통해 안경 카메라의 영상 프레임을 받습니다.</li>
-  <li>가장 최근 프레임을 휴대폰에서 JPEG로 변환합니다. 대화가 진행 중일 때 앱은 초당 최대 1장의 프레임을 Gemini API로 전송합니다.</li>
+  <li>가장 최근 프레임을 휴대폰에서 JPEG로 변환합니다(최대 720×1280, JPEG 품질 88). 대화가 진행 중일 때 앱은 약 700ms마다 새 프레임 1장(초당 약 1.4장)을 Gemini API로 전송합니다.</li>
   <li>앱은 가장 최근 프레임만 미리보기와 전송을 위해 임시 메모리에 보관하며, 대화가 끝나면 지웁니다. 사진이나 영상은 휴대폰이나 서버 어디에도 저장되지 않습니다.</li>
 </ul>
 <h3>마이크</h3>
